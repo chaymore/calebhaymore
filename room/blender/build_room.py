@@ -26,7 +26,7 @@ import art, library
 art.CACHE = os.path.join(os.path.abspath(args.out), "art")
 
 R = random.Random(7)
-W, D, H = 3.2, 3.6, 2.5            # room: x width, y depth, height
+W, D, H = 3.8, 3.6, 2.5            # room: x width, y depth, height
 HX, HY = W / 2, D / 2
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -188,6 +188,40 @@ M_CERAMIC = flat("ceramic", (0.85, 0.82, 0.74), rough=0.25)
 M_RUBBER = flat("rubber", (0.04, 0.04, 0.04), rough=0.8)
 
 
+def leather_mat(name, color):
+    """Worn leather: uneven colour, a fine crease grain, a soft sheen, lighter where edges rub."""
+    if name in _cache:
+        return _cache[name]
+    m, nt, b = _principled(name)
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    n = nt.nodes.new("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = 7.0; n.inputs["Detail"].default_value = 6
+    nt.links.new(tc.outputs["Object"], n.inputs["Vector"])
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.3; ramp.color_ramp.elements[0].color = (*[c * 0.72 for c in color], 1)
+    ramp.color_ramp.elements[1].position = 0.75; ramp.color_ramp.elements[1].color = (*[min(1, c * 1.2) for c in color], 1)
+    nt.links.new(n.outputs["Fac"], ramp.inputs["Fac"])
+    geo = nt.nodes.new("ShaderNodeNewGeometry")         # pointiness: high on convex edges, where leather wears
+    wear = nt.nodes.new("ShaderNodeMapRange")
+    wear.inputs["From Min"].default_value = 0.5; wear.inputs["From Max"].default_value = 0.56
+    nt.links.new(geo.outputs["Pointiness"], wear.inputs["Value"])
+    mix = nt.nodes.new("ShaderNodeMixRGB"); mix.inputs["Color2"].default_value = (*[min(1, c * 1.9 + 0.05) for c in color], 1)
+    nt.links.new(wear.outputs["Result"], mix.inputs["Fac"]); nt.links.new(ramp.outputs["Color"], mix.inputs["Color1"])
+    nt.links.new(mix.outputs["Color"], b.inputs["Base Color"])
+    vor = nt.nodes.new("ShaderNodeTexVoronoi"); vor.feature = "DISTANCE_TO_EDGE"; vor.inputs["Scale"].default_value = 140.0
+    nt.links.new(tc.outputs["Object"], vor.inputs["Vector"])
+    grain = nt.nodes.new("ShaderNodeMath"); grain.operation = "POWER"; grain.inputs[1].default_value = 0.35
+    nt.links.new(vor.outputs["Distance"], grain.inputs[0])
+    bump = nt.nodes.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.35; bump.inputs["Distance"].default_value = 0.0015
+    nt.links.new(grain.outputs[0], bump.inputs["Height"]); nt.links.new(bump.outputs["Normal"], b.inputs["Normal"])
+    rough = nt.nodes.new("ShaderNodeMapRange")
+    rough.inputs["To Min"].default_value = 0.32; rough.inputs["To Max"].default_value = 0.55
+    nt.links.new(n.outputs["Fac"], rough.inputs["Value"]); nt.links.new(rough.outputs["Result"], b.inputs["Roughness"])
+    _set(b, "Sheen Weight", 0.15)
+    _set(b, "Coat Weight", 0.12)
+    _cache[name] = m
+    return m
+
+
 def cloth(name, color, sheen=0.4):
     return flat("cloth_" + name, color, rough=0.9, sheen=sheen, bump=0.5, bump_scale=700)
 
@@ -217,14 +251,17 @@ def _finish(name, bm, mat, loc, rot):
     return ob
 
 
-def box(name, size, loc, mat, bevel=0.004, rot=None):
+def box(name, size, loc, mat, bevel=0.004, rot=None, segs=2):
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=1.0)
     for v in bm.verts:
         v.co.x *= size[0]; v.co.y *= size[1]; v.co.z *= size[2]
     b = min(bevel, min(size) * 0.45)
     if b > 0:
-        bmesh.ops.bevel(bm, geom=bm.edges[:], offset=b, segments=2, profile=0.5, affect="EDGES")
+        bmesh.ops.bevel(bm, geom=bm.edges[:], offset=b, segments=segs, profile=0.5, affect="EDGES")
+        if segs > 2:
+            for f in bm.faces:
+                f.smooth = True
     return _finish(name, bm, mat, loc, rot)
 
 
@@ -579,80 +616,115 @@ def build_nook():
     skinned_ball("basketball", 0.12, (HX - 0.2, 0.2, 0.12), (0.4, 0.2, 2.2), art.basketball())
     skinned_ball("soccer_ball", 0.11, (HX - 0.3, -0.1, 0.11), (0.5, 0.3, 2.6), art.soccer_ball())
 
-    # ---- piano, north half. It faces west.
+    # ---- digital piano, north half. It faces west, set a little off the wall.
     group("piano")
-    ebony = flat("piano_black", (0.012, 0.011, 0.01), rough=0.16)
-    pw, pd, ph = 1.3, 0.36, 1.2                       # width along y, depth of the case, height
-    py = HY - 0.03 - pw / 2                            # centre along the wall
-    xb = HX - pd / 2 - 0.02                            # case centre
-    xf = HX - pd - 0.02                                # case front face
-    box("piano_case", (pd, pw, ph - 0.1), (xb, py, (ph - 0.1) / 2 + 0.1), ebony, bevel=0.006)
-    box("piano_lid", (pd + 0.03, pw + 0.03, 0.025), (xb - 0.005, py, ph + 0.0125), ebony, bevel=0.006)
-    box("piano_plinth", (pd + 0.02, pw + 0.02, 0.1), (xb, py, 0.05), ebony, bevel=0.006)
-    kd = 0.3                                           # key bed sticks out toward the room
-    box("piano_keybed", (kd, pw, 0.06), (xf - kd / 2, py, 0.66), ebony, bevel=0.006)
+    satin = flat("keyboard_black", (0.018, 0.018, 0.02), rough=0.35)
+    pw, pd = 1.34, 0.3                                 # length along the wall, depth of the body
+    py = HY - 0.16 - pw / 2                            # centre along the wall
+    xb_back = HX - 0.16                                # body back face
+    xb = xb_back - pd / 2                              # body centre
+    xf = xb_back - pd                                  # body front face (where the keys start)
+    top = 0.79                                         # top of the body
+    # stand: two side panels joined by a back panel, the usual furniture stand of a home digital piano
     for sy in (-1, 1):
-        box("piano_cheek", (kd, 0.05, 0.14), (xf - kd / 2, py + sy * (pw / 2 - 0.025), 0.75), ebony, bevel=0.006)
-        box("piano_leg", (0.07, 0.07, 0.63), (xf - kd + 0.06, py + sy * (pw / 2 - 0.045), 0.315), ebony, bevel=0.008)
-    kw = pw - 0.12                                     # the keyboard
-    box("piano_keys", (0.145, kw, 0.02), (xf - 0.16, py, 0.7), flat("ivory", (0.82, 0.78, 0.66), rough=0.3), bevel=0.002)
-    decal("piano_key_lines", kw - 0.004, 0.14, (xf - 0.16, py, 0.7102), UP(math.pi / 2), art.piano_keys(kw - 0.004, 0.14), rough=0.3)
+        box("stand_side", (pd + 0.02, 0.03, top - 0.13), (xb, py + sy * (pw / 2 - 0.03), (top - 0.13) / 2), satin, bevel=0.006)
+        box("stand_foot", (pd + 0.12, 0.05, 0.035), (xb - 0.05, py + sy * (pw / 2 - 0.03), 0.0175), satin, bevel=0.008)
+    box("stand_back", (0.02, pw - 0.1, 0.36), (xb_back - 0.03, py, 0.38), satin, bevel=0.004)
+    box("pedal_box", (0.16, 0.36, 0.05), (xb - 0.04, py, 0.12), satin, bevel=0.01)
+    for k in (-1, 0, 1):
+        box("pedal", (0.11, 0.035, 0.012), (xf - 0.02, py + k * 0.09, 0.13), M_BRASS, bevel=0.004, rot=(0, -0.12, 0))
+    # body
+    box("keyboard_body", (pd, pw, 0.12), (xb, py, top - 0.06), satin, bevel=0.012)
+    kd = 0.15                                          # depth of the keys
+    kw = pw - 0.1
+    box("key_bed", (kd + 0.02, kw + 0.01, 0.03), (xf - kd / 2 + 0.01, py, top - 0.1), satin, bevel=0.004)
+    box("keys", (kd, kw, 0.022), (xf - kd / 2, py, top - 0.073), flat("key_white", (0.86, 0.85, 0.82), rough=0.25), bevel=0.002)
+    decal("key_lines", kw - 0.004, kd - 0.004, (xf - kd / 2, py, top - 0.0618), UP(math.pi / 2), art.piano_keys(kw - 0.004, kd - 0.004), rough=0.25)
     step = kw / 52
     for i in range(51):                                # black keys: none after E and B
         if i % 7 in (1, 4):
             continue
         y = py + kw / 2 - (i + 1) * step
-        box("piano_black_key", (0.09, step * 0.56, 0.012), (xf - 0.135, y, 0.716), ebony, bevel=0.0015)
-    box("piano_fallboard", (0.02, kw, 0.13), (xf - 0.012, py, 0.775), ebony, bevel=0.004, rot=(0, 0.12, 0))
-    box("piano_felt", (0.012, kw, 0.012), (xf - 0.082, py, 0.712), flat("felt_red", (0.4, 0.03, 0.03), rough=1), bevel=0)
-    box("piano_desk", (0.012, 0.62, 0.24), (xf - 0.03, py, 1.0), ebony, bevel=0.004, rot=(0, 0.16, 0))
-    box("piano_desk_ledge", (0.04, 0.62, 0.012), (xf - 0.04, py, 0.875), ebony, bevel=0.003)
-    decal("sheet_music", 0.44, 0.3, (xf - 0.043, py, 1.03), (-0.16, 0, -math.pi / 2), art.sheet_music(0.44, 0.3, "City of Stars"), rough=0.8)
-    for k in (-1, 0, 1):
-        box("piano_pedal", (0.09, 0.03, 0.012), (xf - 0.06, py + k * 0.09, 0.06), M_BRASS, bevel=0.004, rot=(0, -0.15, 0))
-    plate_ = art.plate("H A Y M O R E", 0.2, 0.02, "#030303", library.GOLD, "cinzel", 0.6, 0.1)
-    decal("piano_name", 0.2, 0.02, (xf - 0.0245, py, 0.79), (-0.12, 0, -math.pi / 2), plate_, rough=0.3)
-    # on top: a metronome, a framed photo, a small lamp
-    prism("metronome", [(-0.045, 0), (0.045, 0), (0.016, 0.2), (-0.016, 0.2)], 0.09, (xb, py + 0.45, ph + 0.025), M_WALNUT("z"), bevel=0.004)
-    box("metronome_arm", (0.004, 0.004, 0.15), (xb - 0.047, py + 0.45, ph + 0.11), M_BRASS, bevel=0, rot=(0.25, 0, 0))
-    frame("piano_photo", 0.2, 0.15, (xb - 0.02, py - 0.42, ph + 0.1), (0.15, 0, -math.pi / 2 + 0.25), M_BRASS, flat("photo_warm", (0.5, 0.4, 0.3), rough=0.3), t=0.012, border=0.016)
-    zz = ph + 0.025
-    for k, w in enumerate((0.012, 0.02, 0.01)):       # music books lying on the lid
-        book(xb, py - 0.05, zz, w, 0.23, 0.31, [4, 9, 14][k], axis="flat", yaw=R.uniform(-0.12, 0.12))
-        zz += w
+        box("black_key", (0.09, step * 0.56, 0.012), (xf - 0.05, y, top - 0.056), satin, bevel=0.0015)
+    box("cheek", (kd + 0.02, 0.05, 0.05), (xf - kd / 2 + 0.01, py + pw / 2 - 0.025, top - 0.075), satin, bevel=0.008)
+    box("cheek", (kd + 0.02, 0.05, 0.05), (xf - kd / 2 + 0.01, py - pw / 2 + 0.025, top - 0.075), satin, bevel=0.008)
+    # control strip: a small screen, a row of buttons, speaker grilles
+    box("lcd", (0.004, 0.11, 0.035), (xf + 0.004, py + 0.42, top - 0.03), flat("lcd", (0.05, 0.12, 0.14), rough=0.1, emit=(0.4, 0.8, 0.9), emit_strength=0.4), bevel=0.001, rot=(0, -0.35, 0))
+    for k in range(6):
+        cyl("button", 0.007, 0.007, 0.006, (xf + 0.03, py + 0.25 - k * 0.032, top + 0.001), flat("button_grey", (0.25, 0.25, 0.26), rough=0.4), seg=10)
+    for sy in (-1, 1):
+        box("grille", (0.09, 0.3, 0.002), (xb + 0.05, py + sy * 0.4, top + 0.0005), flat("grille", (0.006, 0.006, 0.007), rough=0.9, bump=0.6, bump_scale=900), bevel=0)
+    plate_ = art.plate("H A Y M O R E", 0.16, 0.016, "#121214", "#cfcfd2", "oswald", 0.6, 0.12)
+    decal("keyboard_name", 0.16, 0.016, (xf + 0.03, py - 0.36, top + 0.0011), UP(math.pi / 2), plate_, rough=0.3)
+    # music rest with City of Stars
+    box("music_rest", (0.01, 0.6, 0.24), (xb + 0.05, py, top + 0.12), satin, bevel=0.003, rot=(0, 0.2, 0))
+    box("music_ledge", (0.045, 0.6, 0.012), (xb + 0.025, py, top + 0.006), satin, bevel=0.003)
+    decal("sheet_music", 0.44, 0.3, (xb + 0.043, py, top + 0.155), (-0.2, 0, -math.pi / 2), art.sheet_music(0.44, 0.3, "City of Stars"), rough=0.8)
+    # headphones hanging from a hook on the side
+    hx, hy = xf + 0.04, py - pw / 2 - 0.015
+    cyl("hook", 0.004, 0.004, 0.03, (hx, hy - 0.012, top - 0.1), M_BRASS, seg=8, rot=(math.pi / 2, 0, 0))
+    band = [Vector((hx, hy - 0.03, top - 0.1)) + Vector((0, -0.035 * math.sin(a), -0.09 * (1 - math.cos(a)))) for a in [k * math.pi / 8 for k in range(9)]]
+    tube("headphone_band", band, [0.008] * len(band), satin, seg=8)
+    for e in (band[0], band[-1]):
+        cyl("ear_cup", 0.045, 0.045, 0.03, e + Vector((0, 0, -0.04)), satin, seg=20, rot=(0, math.pi / 2, 0))
     # bench
-    bx_ = xf - kd - 0.33
-    box("bench_seat", (0.36, 0.78, 0.05), (bx_, py, 0.47), ebony, bevel=0.008)
-    box("bench_pad", (0.33, 0.74, 0.04), (bx_, py, 0.51), flat("bench_leather", (0.07, 0.03, 0.02), rough=0.5), bevel=0.018)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            box("bench_leg", (0.04, 0.04, 0.45), (bx_ + sx * 0.14, py + sy * 0.34, 0.225), ebony, bevel=0.006)
+    bx_ = xf - kd - 0.34
+    pad = flat("bench_vinyl", (0.02, 0.02, 0.022), rough=0.45, bump=0.3, bump_scale=400)
+    box("bench_seat", (0.32, 0.6, 0.04), (bx_, py, 0.47), satin, bevel=0.008)
+    box("bench_pad", (0.31, 0.58, 0.06), (bx_, py, 0.515), pad, bevel=0.025)
+    for sy in (-1, 1):                                 # X legs
+        for s in (-1, 1):
+            box("bench_leg", (0.025, 0.035, 0.55), (bx_, py + sy * 0.24, 0.23), satin, bevel=0.005, rot=(s * 0.55, 0, 0))
 
-    # ---- reading chair, south half
+    # ---- reading chair, south half: a leather club chair turned toward the middle of the room
     group("nook")
-    leather = flat("chair_leather", (0.30, 0.12, 0.045), rough=0.42, bump=0.25, bump_scale=160)
-    cx, cy, yaw = HX - 0.52, -HY + 0.72, 0.22               # the chair turns a little toward the room
+    leather = leather_mat("chair_leather", (0.31, 0.12, 0.045))
+    cx, cy = HX - 0.62, -HY + 0.62
+    yaw = math.atan2(cy, cx)                           # its front (local -x) points at the centre of the room
     rm = Euler((0, 0, yaw)).to_matrix()
 
-    def cp(v):                                         # chair-local: -x is the front (toward the room), y is along the wall
+    def cp(v):                                         # chair-local: -x is the front, y is across, z is up
         return Vector((cx, cy, 0)) + rm @ Vector(v)
-    rz = (0, 0, yaw)
-    box("armchair_base", (0.78, 0.8, 0.22), cp((0, 0, 0.23)), leather, bevel=0.03, rot=rz)
-    box("armchair_seat", (0.6, 0.54, 0.15), cp((-0.08, 0, 0.4)), leather, bevel=0.05, rot=rz)
-    box("armchair_back", (0.2, 0.62, 0.66), cp((0.28, 0, 0.66)), leather, bevel=0.07, rot=(0, -0.2, yaw))
+
+    def rot(rx=0.0, ry=0.0):                           # local tilt, then the chair's turn
+        return (rx, ry, yaw)
+    box("club_base", (0.8, 0.84, 0.2), cp((0.02, 0, 0.2)), leather, bevel=0.035, rot=rot(), segs=4)
+    box("club_seat", (0.6, 0.56, 0.13), cp((-0.07, 0, 0.365)), leather, bevel=0.055, rot=rot(), segs=5)
+    def rounded_rect(hx, hy, r, n=6):                  # outline of the cushion top: straight sides, round corners
+        pts = []
+        for cxs, cys, a0 in ((hx - r, hy - r, 0), (-hx + r, hy - r, 90), (-hx + r, -hy + r, 180), (hx - r, -hy + r, 270)):
+            for k in range(n + 1):
+                a = math.radians(a0 + 90 * k / n)
+                pts.append((cxs + r * math.cos(a), cys + r * math.sin(a)))
+        return pts + pts[:1]
+    piping = [cp((-0.07 + px, py_, 0.43)) for px, py_ in rounded_rect(0.296, 0.276, 0.05)]
+    tube("seat_piping", piping, [0.0055] * len(piping), leather, seg=8, caps=(False, False))
     for sy in (-1, 1):
-        box("armchair_arm", (0.74, 0.16, 0.34), cp((0.0, sy * 0.35, 0.45)), leather, bevel=0.06, rot=rz)
-        for sx in (-1, 1):
-            cyl("armchair_leg", 0.022, 0.016, 0.12, cp((sx * 0.32, sy * 0.33, 0.06)), M_WALNUT("z"), seg=12)
-    box("armchair_pillow", (0.12, 0.4, 0.34), cp((0.12, 0.02, 0.62)), cloth("pillow_cream", (0.72, 0.64, 0.50)), bevel=0.055, rot=(0, -0.3, yaw + 0.1))
-    bl = cloth("blanket_plaid", (0.30, 0.08, 0.07))
-    box("blanket_over_arm", (0.5, 0.2, 0.04), cp((0.02, -0.35, 0.64)), bl, bevel=0.018, rot=rz)
-    box("blanket_drop", (0.5, 0.035, 0.3), cp((0.02, -0.445, 0.5)), bl, bevel=0.015, rot=rz)
-    box("blanket_drop_in", (0.5, 0.035, 0.16), cp((0.02, -0.262, 0.57)), bl, bevel=0.015, rot=rz)
-    box("footstool", (0.42, 0.5, 0.2), cp((-0.78, 0.05, 0.25)), leather, bevel=0.05, rot=rz)
+        box("club_arm", (0.8, 0.15, 0.27), cp((0.02, sy * 0.355, 0.42)), leather, bevel=0.045, rot=rot(), segs=4)
+        cyl("club_arm_roll", 0.078, 0.078, 0.8, cp((0.02, sy * 0.365, 0.585)), leather, seg=28, rot=rot(0, math.pi / 2))
+        cyl("club_arm_scroll", 0.083, 0.083, 0.03, cp((-0.385, sy * 0.365, 0.585)), leather, seg=28, rot=rot(0, math.pi / 2))
+        for k in range(9):                             # brass nailheads around the arm scroll
+            a = k * math.pi / 8 - math.pi / 2
+            sphere("nailhead", 0.006, cp((-0.402, sy * 0.365 + 0.072 * math.cos(a), 0.585 + 0.072 * math.sin(a))), M_BRASS, seg=8)
+    back_c = Vector((0.31, 0, 0.66))
+    box("club_back", (0.2, 0.6, 0.5), cp(back_c), leather, bevel=0.06, rot=rot(0, 0.18), segs=4)
+    cyl("club_back_roll", 0.085, 0.085, 0.66, cp((0.355, 0, 0.9)), leather, seg=28, rot=rot(math.pi / 2, 0))
+    tilt = Euler((0, 0.18, 0)).to_matrix()
+    tufts = [(yy, -0.1) for yy in (-0.17, 0.0, 0.17)] + [(yy, 0.07) for yy in (-0.085, 0.085)]   # diamond tufting
+    for yy, zz in tufts:
+        sphere("tuft", 0.011, cp(back_c + tilt @ Vector((-0.101, yy, zz))), flat("tuft", (0.16, 0.06, 0.02), rough=0.4), seg=10)
     for sx in (-1, 1):
         for sy in (-1, 1):
-            cyl("footstool_leg", 0.02, 0.014, 0.15, cp((-0.78 + sx * 0.15, 0.05 + sy * 0.19, 0.075)), M_WALNUT("z"), seg=12)
+            cyl("club_leg", 0.025, 0.018, 0.1, cp((0.02 + sx * 0.34, sy * 0.36, 0.05)), M_WALNUT("z"), seg=14)
+    box("chair_pillow", (0.12, 0.4, 0.34), cp((0.12, 0.08, 0.63)), cloth("pillow_cream", (0.72, 0.64, 0.50)), bevel=0.055, rot=rot(0, -0.25), segs=4)
+    bl = cloth("blanket_plaid", (0.30, 0.08, 0.07))
+    box("blanket_over_arm", (0.46, 0.2, 0.035), cp((0.04, -0.365, 0.675)), bl, bevel=0.016, rot=rot(), segs=3)
+    box("blanket_drop", (0.46, 0.03, 0.32), cp((0.04, -0.46, 0.52)), bl, bevel=0.013, rot=rot(), segs=3)
+    box("blanket_drop_in", (0.46, 0.03, 0.14), cp((0.04, -0.27, 0.6)), bl, bevel=0.013, rot=rot(), segs=3)
+    box("footstool", (0.42, 0.52, 0.2), cp((-0.86, 0.0, 0.25)), leather, bevel=0.06, rot=rot(), segs=5)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            cyl("footstool_leg", 0.02, 0.014, 0.15, cp((-0.86 + sx * 0.15, sy * 0.2, 0.075)), M_WALNUT("z"), seg=12)
     # side table by the window with the open book and a mug
     tx, ty = HX - 0.3, -0.45
     cyl("side_table_top", 0.2, 0.2, 0.025, (tx, ty, 0.56), M_WALNUT("x"), seg=40)
@@ -1295,7 +1367,7 @@ scene.view_settings.exposure = 1.1
 os.makedirs(args.out, exist_ok=True)
 if args.blend:
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(args.out, "room.blend"))
-CLOSE = {"rack": ((-0.55, 0.35, 1.25), (-1.75, 1.0, 1.05)), "piano": ((0.3, 0.9, 1.35), (2.05, 1.0, 0.95)), "chair": ((0.2, -0.8, 1.35), (2.05, -1.05, 0.95)), "shoes": ((-1.0, 0.75, 0.75), (-1.7, 0.7, 0.2)), "shelf": ((0.0, 0.6, 1.2), (0.0, 1.8, 1.1)), "desktop": ((0.05, -0.85, 1.2), (0.05, -1.8, 0.85))}
+CLOSE = {"rack": ((-0.55, 0.35, 1.25), (-1.75, 1.0, 1.05)), "piano": ((0.5, 0.85, 1.3), (1.9, 0.98, 0.8)), "chair": ((0.2, -0.35, 1.35), (1.6, -1.2, 0.55)), "shoes": ((-1.0, 0.75, 0.75), (-1.7, 0.7, 0.2)), "shelf": ((0.0, 0.6, 1.2), (0.0, 1.8, 1.1)), "desktop": ((0.05, -0.85, 1.2), (0.05, -1.8, 0.85))}
 
 
 def close_camera(v):
