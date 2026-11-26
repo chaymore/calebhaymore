@@ -28,7 +28,7 @@
   "piano": {
    "texture": "piano.jpg",
    "size": 1536,
-   "triangles": 6768
+   "triangles": 6936
   },
   "piano__detail": {
    "texture": "piano__detail.jpg",
@@ -38,7 +38,7 @@
   "nook": {
    "texture": "nook.jpg",
    "size": 1536,
-   "triangles": 2696
+   "triangles": 6820
   },
   "nook__detail": {
    "texture": "nook__detail.jpg",
