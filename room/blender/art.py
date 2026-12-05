@@ -529,3 +529,100 @@ def keyboard(w, h, rows=6, cols=15):
             d.rounded_rectangle([x + kw * 0.06, y + kh * 0.06, x + ww - kw * 0.06, y + hh - kh * 0.06], radius=kw * 0.12, fill=(246, 246, 247), outline=(175, 176, 180))
             x += ww
     return _save(img, key)
+
+
+# ----------------------------------------------------------------------------- Caleb's own objects
+CJK = "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc"
+
+
+def cjk(size):
+    return ImageFont.truetype(CJK, max(6, int(size)))
+
+
+def unwarp(path, quad, out_w, out_h):
+    """Straightens a photographed rectangle. quad: its corners in the photo, TL, TR, BR, BL (pixels)."""
+    import numpy as np
+    from PIL import ImageOps
+    img = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
+    dst = [(0, 0), (out_w, 0), (out_w, out_h), (0, out_h)]
+    A, B = [], []
+    for (x, y), (u, v) in zip(dst, quad):           # map output (x, y) -> photo (u, v)
+        A += [[x, y, 1, 0, 0, 0, -u * x, -u * y], [0, 0, 0, x, y, 1, -v * x, -v * y]]
+        B += [u, v]
+    coeffs = np.linalg.solve(np.array(A, float), np.array(B, float))
+    return img.transform((out_w, out_h), Image.PERSPECTIVE, tuple(coeffs), Image.BICUBIC)
+
+
+def hanging_scroll(painting, w, h, mount_w):
+    """A Chinese hanging scroll: patterned silk mount above and below, brown bands, the painting in the middle."""
+    key = f"scroll{w}{h}{mount_w}{os.path.getmtime(painting)}"
+    P = 1400
+    W, H = int(mount_w * P), int(h * P)
+    img = Image.new("RGB", (W, H), (226, 200, 150))
+    d = ImageDraw.Draw(img)
+    r = random.Random(9)
+    for _ in range(int(W * H / 2600)):               # faint swirl pattern on the silk
+        cx, cy, rad = r.uniform(0, W), r.uniform(0, H), r.uniform(W * 0.03, W * 0.07)
+        d.arc([cx - rad, cy - rad, cx + rad, cy + rad], r.uniform(0, 360), r.uniform(0, 360) + 220, fill=(206, 168, 116), width=max(1, W // 300))
+    top_silk, band = 0.14 / h, 0.035 / h
+    pic = Image.open(painting).convert("RGB")
+    pw = int(w * P)
+    ph = int(pic.height * pw / pic.width)
+    y0 = int(H * (top_silk + band))
+    d.rectangle([0, int(H * top_silk), W, y0], fill=(150, 104, 80))
+    d.rectangle([0, y0 + ph, W, y0 + ph + int(H * band)], fill=(150, 104, 80))
+    img.paste(pic.resize((pw, ph), Image.LANCZOS), ((W - pw) // 2, y0))
+    d.rectangle([(W - pw) // 2 - 2, y0, (W - pw) // 2 + 1, y0 + ph], fill=(150, 104, 80))
+    d.rectangle([(W + pw) // 2 - 2, y0, (W + pw) // 2 + 1, y0 + ph], fill=(150, 104, 80))
+    return _save(_wear(img, key, 0.35), key)
+
+
+def three_body_cover(w, h):
+    """An original cover in the spirit of Caleb's Taiwanese edition of 三體: magenta night, silver title."""
+    key = f"santi{w}{h}"
+    W, H = int(w * 4000), int(h * 4000)
+    img = Image.new("RGB", (W, H))
+    d = ImageDraw.Draw(img)
+    for y in range(H):
+        t = y / H
+        d.line([0, y, W, y], fill=(int(176 - 120 * t * t), int(36 - 20 * t), int(76 - 40 * t)))
+    r = random.Random(3)
+    for _ in range(260):                              # stars
+        x, y = r.uniform(0, W), r.uniform(0, H * 0.8)
+        d.point((x, y), fill=(255, 220, 235))
+    for cx, cy, rad in ((0.05, 0.08, 0.1), (0.36, 0.11, 0.07), (0.92, 0.27, 0.1)):
+        d.ellipse([W * (cx - rad), H * cy - W * rad, W * (cx + rad), H * cy + W * rad], fill=(70, 80, 200))
+    d.pieslice([W * 0.17, H * 0.0, W * 0.83, H * 0.34], 0, 180, fill=(120, 80, 200))
+    for k in range(18):                               # fine wave lines
+        pts = [(x, H * (0.17 + 0.004 * k) + H * 0.04 * math.sin(x / W * 6 + k * 0.08)) for x in range(0, W, 6)]
+        d.line(pts, fill=(240, 120, 180) if k % 2 else (120, 150, 255), width=1)
+    f = cjk(W * 0.3)
+    d.text((W * 0.5, H * 0.41), "三體", font=f, fill=(206, 210, 214), anchor="mm")
+    f2 = cjk(W * 0.045)
+    d.text((W * 0.5, H * 0.54), "人類不斷向宇宙發出訊號，", font=f2, fill=(240, 235, 240), anchor="mm")
+    d.text((W * 0.5, H * 0.58), "但我們不知道宇宙鄰居會如何回應……", font=f2, fill=(240, 235, 240), anchor="mm")
+    d.line([(W * 0.28, H * 0.66), (W * 0.36, H * 0.645), (W * 0.42, H * 0.67), (W * 0.5, H * 0.65), (W * 0.55, H * 0.665)], fill=(200, 200, 210), width=max(2, W // 250))
+    d.ellipse([W * 0.38, H * 0.82, W * 0.62, H * 0.82 + W * 0.24], fill=(40, 70, 90))
+    return _save(_wear(img, key, 0.6), key)
+
+
+def ocarina_paint(w, h):
+    """The painted panel of the ocarina: red-leaved pines, a scholar in yellow, blue water."""
+    key = f"ocarina{w}{h}"
+    W, H = int(w * 6000), int(h * 6000)
+    img = Image.new("RGB", (W, H), (244, 242, 236))
+    d = ImageDraw.Draw(img)
+    d.line([W * 0.3, H * 0.92, W * 0.42, H * 0.15], fill=(40, 50, 120), width=max(2, W // 60))
+    d.line([W * 0.42, H * 0.92, W * 0.5, H * 0.3], fill=(40, 50, 120), width=max(2, W // 80))
+    r = random.Random(5)
+    for cx, cy in ((0.42, 0.15), (0.38, 0.32), (0.47, 0.42)):
+        for _ in range(40):
+            x, y = W * (cx + r.uniform(-0.12, 0.12)), H * (cy + r.uniform(-0.03, 0.03))
+            d.ellipse([x - W * 0.012, y - W * 0.012, x + W * 0.012, y + W * 0.012], fill=(190, 40, 40))
+    d.polygon([(W * 0.62, H * 0.62), (W * 0.7, H * 0.62), (W * 0.76, H * 0.9), (W * 0.58, H * 0.9)], fill=(226, 180, 60))
+    d.ellipse([W * 0.62, H * 0.56, W * 0.69, H * 0.56 + W * 0.07], fill=(226, 180, 60))
+    d.ellipse([W * 0.15, H * 0.85, W * 0.85, H * 1.02], fill=(40, 70, 170))
+    f = cjk(W * 0.12)
+    d.text((W * 0.62, H * 0.25), "萬", font=f, fill=(30, 30, 30), anchor="mm")
+    d.text((W * 0.66, H * 0.45), "文红", font=cjk(W * 0.1), fill=(30, 30, 30), anchor="mm")
+    return _save(img, key)

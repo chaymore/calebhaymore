@@ -542,8 +542,8 @@ def build_bookshelf():
         sphere("globe", 0.115, (gx, y0 + 0.18, z + 0.19), flat("globe_sea", (0.10, 0.22, 0.30), rough=0.35))
         sphere("globe_land", 0.1158, (gx, y0 + 0.18, z + 0.19), flat("globe_land", (0.55, 0.45, 0.25), rough=0.5), scale=(0.72, 0.9, 0.62), rot=(0.3, 0.2, 0.5))
 
-    def small_plant(x, z):
-        plant(x + 0.1, y0 + 0.18, z, 0.55)
+    def brass_elephant(x, z):
+        elephant(x + 0.21, y0 + 0.17, z, 1.15, yaw=0.0)
 
     def tennis(x, z):
         ball = flat("tennis", (0.62, 0.75, 0.10), rough=0.9, sheen=0.5)
@@ -551,7 +551,7 @@ def build_bookshelf():
             sphere("tennis_ball", 0.033, (x + dx, y0 + dy, z + 0.033 + (0.055 if k == 2 else 0)), ball)
 
     # (level, bay) in reading order: top shelf first, left bay then right bay
-    slots = [(3, 0, trophies), (3, 1, cap_and_ball), (2, 0, small_plant), (2, 1, globe),
+    slots = [(3, 0, trophies), (3, 1, cap_and_ball), (2, 0, brass_elephant), (2, 1, globe),
              (1, 0, tennis), (1, 1, None), (0, 0, None), (0, 1, None)]
     budget = 0.6                                          # metres of books per bay; the rest of the bay holds an object
     books = list(library.READ)
@@ -559,12 +559,13 @@ def build_bookshelf():
         z = levels[li]
         x0, x1 = bays[bi]
         x = x0 + 0.01
-        limit = x0 + (budget if obj else (x1 - x0) - 0.03)
+        room_for = 0.34 if obj is brass_elephant else 0.26     # space the object needs after the books
+        limit = x0 + ((x1 - x0) - room_for if obj else (x1 - x0) - 0.03)
         while books and x + books[0]["w"] * BOOK_SCALE <= min(limit, x1 - 0.01):
             x = titled_book(x, y0 + 0.03, z, books.pop(0))
         if obj:
             bookend(x + 0.008, z, M_BRASS if li % 2 else M_BLACK)
-            if x + 0.02 + 0.26 <= x1:
+            if x + 0.02 + room_for - 0.02 <= x1:
                 obj(x + 0.02, z)
     assert not books, f"{len(books)} books did not fit on the shelf"
     # on top of the case
@@ -731,8 +732,12 @@ def build_nook():
     cyl("side_table_stem", 0.02, 0.02, 0.53, (tx, ty, 0.28), M_WALNUT("z"), seg=14)
     cyl("side_table_foot", 0.15, 0.16, 0.02, (tx, ty, 0.01), M_WALNUT("x"), seg=32)
     zt = 0.5725
-    box("open_book_l", (0.15, 0.21, 0.018), (tx - 0.02, ty - 0.07, zt + 0.011), M_PAPER, bevel=0.003, rot=(0, 0.1, 1.2))
-    box("open_book_cover", (0.16, 0.22, 0.006), (tx - 0.02, ty - 0.07, zt + 0.003), book_mat(1), bevel=0.002, rot=(0, 0, 1.2))
+    # Caleb's Taiwanese edition of 三體, cover up
+    bw_, bh_, bt_ = 0.148, 0.21, 0.026
+    byaw = -0.5
+    box("santi", (bh_, bw_, bt_), (tx - 0.03, ty - 0.06, zt + bt_ / 2), flat("santi_cover", art.lin("#8a1f3c"), rough=0.4), bevel=0.002, rot=(0, 0, byaw))
+    box("santi_pages", (bh_ - 0.006, bw_ - 0.006, bt_ * 0.86), (tx - 0.028, ty - 0.058, zt + bt_ / 2), M_PAPER, bevel=0, rot=(0, 0, byaw))
+    decal("santi_cover_art", bw_ - 0.002, bh_ - 0.002, (tx - 0.03, ty - 0.06, zt + bt_ + 0.0005), (-math.pi / 2, 0, -math.pi / 2 + byaw), art.three_body_cover(bw_ - 0.002, bh_ - 0.002), rough=0.35)
     mug(tx + 0.03, ty + 0.1, zt)
     # El Capitan above the chair
     frame("el_capitan", 0.72, 0.54, (HX - 0.012, -HY + 0.55, 1.62), WEST_FACE, M_OAK("x"), M_WHITE, border=0.055, picture=lambda w, h: art.photo(os.path.join(HERE, "photos", "el-capitan.jpg"), w, h))
@@ -1135,6 +1140,148 @@ def sneaker(name, c, yaw, upper, sole, style, tag_text=None, mirror=1):
         tube(name + "_seam", seam, [0.0015] * len(seam), flat("seam_dark", (0.05, 0.03, 0.02), rough=0.6), seg=6)
 
 
+# ----------------------------------------------------------------------------- Caleb's own objects
+def bronze_mat():
+    """Dark cast brass: brown metal, darker in the carved recesses, lighter where hands rub the high points."""
+    if "bronze" in _cache:
+        return _cache["bronze"]
+    m, nt, b = _principled("bronze")
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    wear = nt.nodes.new("ShaderNodeMapRange")
+    wear.inputs["From Min"].default_value = 0.47; wear.inputs["From Max"].default_value = 0.56
+    nt.links.new(geo.outputs["Pointiness"], wear.inputs["Value"])
+    mix = nt.nodes.new("ShaderNodeMixRGB")
+    mix.inputs["Color1"].default_value = (0.05, 0.028, 0.016, 1)
+    mix.inputs["Color2"].default_value = (0.34, 0.2, 0.1, 1)
+    nt.links.new(wear.outputs["Result"], mix.inputs["Fac"])
+    nt.links.new(mix.outputs["Color"], b.inputs["Base Color"])
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    vor = nt.nodes.new("ShaderNodeTexVoronoi"); vor.feature = "DISTANCE_TO_EDGE"; vor.inputs["Scale"].default_value = 260.0
+    nt.links.new(tc.outputs["Object"], vor.inputs["Vector"])
+    bump = nt.nodes.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.5; bump.inputs["Distance"].default_value = 0.0008
+    nt.links.new(vor.outputs["Distance"], bump.inputs["Height"]); nt.links.new(bump.outputs["Normal"], b.inputs["Normal"])
+    _set(b, "Metallic", 0.75)
+    _set(b, "Roughness", 0.42)
+    _cache["bronze"] = m
+    return m
+
+
+def elephant(x, y, z, s=1.0, yaw=0.0):
+    """Caleb's brass elephant: carved saddle blanket, raised trunk, ivory tusks. Real length about 13 cm; s scales it."""
+    br = bronze_mat()
+    ivory = flat("tusk_ivory", (0.92, 0.9, 0.84), rough=0.25)
+    rm = Euler((0, 0, yaw)).to_matrix()
+    P = lambda vx, vy, vz: Vector((x, y, z)) + rm @ (Vector((vx, vy, vz)) * s)
+    sphere("elephant_body", 0.06 * s, P(0, 0, 0.078), br, scale=(1.12, 0.62, 0.72), rot=(0, 0, yaw), seg=28)
+    sphere("elephant_blanket", 0.061 * s, P(0.005, 0, 0.082), flat("bronze_blanket", (0.07, 0.04, 0.022), rough=0.5, metal=0.7, bump=1.0, bump_scale=420),
+           scale=(0.82, 0.66, 0.68), rot=(0, 0, yaw), seg=28)
+    sphere("elephant_head", 0.034 * s, P(-0.066, 0, 0.098), br, scale=(1.0, 0.92, 1.05), rot=(0, 0, yaw), seg=24)
+    for sy in (-1, 1):
+        sphere("elephant_ear", 0.03 * s, P(-0.055, sy * 0.03, 0.098), br, scale=(0.35, 0.95, 1.1), rot=(0, 0, yaw + sy * 0.35), seg=18)
+        sphere("elephant_eye", 0.0035 * s, P(-0.093, sy * 0.017, 0.108), flat("eye_dark", (0.01, 0.01, 0.01), rough=0.3), seg=8)
+        tusk = [P(-0.09, sy * 0.012, 0.078), P(-0.104, sy * 0.014, 0.06), P(-0.112, sy * 0.016, 0.05), P(-0.118, sy * 0.016, 0.046)]
+        tube("elephant_tusk", tusk, [0.0045 * s, 0.0038 * s, 0.0028 * s, 0.0012 * s], ivory, seg=10)
+        for sx in (-1, 1):                              # legs
+            cyl("elephant_leg", 0.0115 * s, 0.0105 * s, 0.06 * s, P(sx * 0.038, sy * 0.022, 0.03), br, seg=14, rot=(0, 0, yaw))
+    trunk = [P(-0.096, 0, 0.098), P(-0.112, 0, 0.078), P(-0.118, 0, 0.055), P(-0.132, 0, 0.044), P(-0.148, 0, 0.05), P(-0.158, 0, 0.068), P(-0.162, 0, 0.082)]
+    soften(tube("elephant_trunk", trunk, [0.012 * s, 0.01 * s, 0.009 * s, 0.0075 * s, 0.0065 * s, 0.006 * s, 0.006 * s], br, seg=12), 1)
+    tail = [P(0.065, 0, 0.09), P(0.075, 0, 0.07), P(0.077, 0, 0.045)]
+    tube("elephant_tail", tail, [0.004 * s, 0.0035 * s, 0.003 * s], br, seg=8)
+
+
+def cowrie_necklace(path_pts, group_name):
+    """A strand of cowrie shells along a path: runs of cream shells and of glossy speckled brown ones."""
+    group(group_name)
+    cream = flat("cowrie_cream", (0.86, 0.8, 0.56), rough=0.18)
+    brown = flat("cowrie_brown", (0.16, 0.08, 0.04), rough=0.15, bump=0.4, bump_scale=900)
+    slit = flat("cowrie_slit", (0.02, 0.015, 0.01), rough=0.5)
+    pts = [Vector(p) for p in path_pts]
+    seg_len = [(pts[i + 1] - pts[i]).length for i in range(len(pts) - 1)]
+    total, step = sum(seg_len), 0.024
+    d, i, acc, k = 0.0, 0, 0.0, 0
+    while d < total:
+        while i < len(seg_len) - 1 and acc + seg_len[i] < d:
+            acc += seg_len[i]; i += 1
+        t = (d - acc) / seg_len[i]
+        p = pts[i].lerp(pts[i + 1], t)
+        tang = (pts[i + 1] - pts[i]).normalized()
+        q = tang.to_track_quat("X", "Z")
+        m = brown if (k // 6) % 3 == 1 else cream
+        sh = sphere("cowrie", 0.0115, p, m, scale=(1.0, 0.72, 0.62), seg=14)
+        sh.rotation_euler = (q @ Euler((k * 0.9, 0, 0)).to_quaternion()).to_euler()
+        if m is cream and k % 2 == 0:
+            ob = box("cowrie_slit", (0.016, 0.0015, 0.002), p + (q @ Vector((0, 0, -0.0074))), slit, bevel=0)
+            ob.rotation_euler = sh.rotation_euler
+        d += step; k += 1
+
+
+def build_keepsakes():
+    # --- the hanging scroll on the north wall, between the bookshelf and the keyboard
+    group("room")
+    sw, sh, mw = 0.36, 1.24, 0.42
+    sx, sz_top = 1.42, 2.22
+    wy = HY - 0.006
+    img = art.hanging_scroll(os.path.join(HERE, "photos", "scroll-painting.jpg"), sw, sh, mw)
+    decal("hanging_scroll", mw, sh, (sx, wy - 0.002, sz_top - sh / 2), None, img, rough=0.75)
+    pine = M_PINE("x")
+    cyl("scroll_roller", 0.016, 0.016, mw + 0.1, (sx, wy - 0.02, sz_top - sh - 0.01), pine, seg=20, rot=(0, math.pi / 2, 0))
+    for e in (-1, 1):
+        cyl("scroll_knob", 0.02, 0.02, 0.03, (sx + e * (mw / 2 + 0.06), wy - 0.02, sz_top - sh - 0.01), pine, seg=20, rot=(0, math.pi / 2, 0))
+    cyl("scroll_top_rod", 0.006, 0.006, mw, (sx, wy - 0.01, sz_top + 0.005), pine, seg=12, rot=(0, math.pi / 2, 0))
+    cord = [Vector((sx - 0.12, wy - 0.012, sz_top + 0.008)), Vector((sx - 0.05, wy - 0.012, sz_top + 0.09)), Vector((sx, wy - 0.01, sz_top + 0.11)),
+            Vector((sx + 0.05, wy - 0.012, sz_top + 0.09)), Vector((sx + 0.12, wy - 0.012, sz_top + 0.008))]
+    tube("scroll_cord", cord, [0.0025] * 5, flat("cord_white", (0.85, 0.85, 0.82), rough=0.9), seg=6)
+    sphere("scroll_nail", 0.006, (sx, wy - 0.006, sz_top + 0.11), M_BRASS, seg=10)
+
+    # --- the cowrie necklace hung over the top corner of the mirror
+    x = -HX
+    my, mw_, mh, lean = -0.08, 0.62, 1.72, 0.11
+    mc = Vector((x + 0.03 + math.sin(lean) * mh / 2 + 0.02, my, math.cos(lean) * mh / 2))
+    corner = mc + Euler((0, lean, 0)).to_matrix() @ Vector((0.04, mw_ / 2 - 0.06, mh / 2 + 0.012))
+    loop = []
+    for k in range(41):
+        a = 2 * math.pi * k / 40
+        loop.append(corner + Vector((0.01 + 0.012 * math.sin(a), 0.075 * math.sin(a), -0.36 * (1 - math.cos(a)) / 2)))
+    cowrie_necklace(loop, "mirror")
+
+    # --- the ocarina lying on the windowsill, painted side up
+    group("window")
+    porcelain = flat("ocarina_glaze", (0.92, 0.91, 0.88), rough=0.08)
+    ox, oy, oz, oyaw = HX + 0.11, 0.06, 0.97 + 0.012, 0.35
+    rm = Euler((0, 0, oyaw)).to_matrix()
+    L = 0.17
+    rings = []
+    for i in range(16):
+        u = i / 15                                     # 0 at the wide end, 1 at the tip
+        hw = 0.012 + 0.032 * (1 - u) ** 0.9
+        hh = 0.008 + 0.01 * (1 - u)
+        rings.append([Vector((ox, oy, oz + hh)) + rm @ Vector((-L / 2 + L * u, hw * math.cos(a), hh * math.sin(a)))
+                      for a in [2 * math.pi * k / 18 for k in range(18)]])
+    soften(rings_mesh("ocarina", rings, porcelain), 1)
+    box("ocarina_mouth", (0.045, 0.022, 0.016), Vector((ox, oy, oz + 0.008)) + rm @ Vector((-L / 2 - 0.012, -0.026, 0)), porcelain, bevel=0.006, rot=(0, 0, oyaw))
+    decal("ocarina_paint", 0.05, 0.1, Vector((ox, oy, oz + 0.0192)) + rm @ Vector((-0.01, 0, 0)), (-math.pi / 2, 0, oyaw - math.pi / 2), art.ocarina_paint(0.05, 0.1), rough=0.1)
+    dark = flat("hole_dark", (0.03, 0.03, 0.03), rough=0.6)
+    for hx_, hy_ in ((-0.05, 0.02), (-0.03, -0.015), (-0.005, 0.018), (0.02, -0.01), (0.04, 0.012), (0.058, -0.004), (-0.065, -0.018)):
+        cyl("ocarina_hole", 0.0035, 0.0035, 0.002, Vector((ox, oy, oz + 0.0195)) + rm @ Vector((hx_, hy_, 0)), dark, seg=10)
+    cord = [Vector((ox, oy, oz)) + rm @ Vector(v) for v in ((-L / 2 + 0.01, 0.035, 0.0), (-L / 2 - 0.01, 0.07, -0.006), (-L / 2 - 0.04, 0.09, -0.01), (-L / 2 - 0.07, 0.08, -0.011))]
+    tube("ocarina_cord", cord, [0.0022] * 4, flat("cord_red", (0.75, 0.16, 0.12), rough=0.8), seg=6)
+
+    # --- the family photo standing on the end of the digital piano
+    group("piano")
+    pw = 1.34
+    py = HY - 0.16 - pw / 2
+    xb = HX - 0.16 - 0.15
+    top = 0.79
+    fw, fh = 0.18, 0.23
+    tilt = -0.2                                        # leans back on its easel leg
+    fc = Vector((xb + 0.04, py + 0.52, top + fh / 2 * math.cos(tilt)))
+    linen = flat("frame_linen", (0.66, 0.6, 0.5), rough=0.7, bump=0.5, bump_scale=600)
+    box("family_frame", (fw, 0.014, fh), fc, linen, bevel=0.003, rot=(tilt, 0, -math.pi / 2))
+    face = fc + Euler((tilt, 0, -math.pi / 2)).to_matrix() @ Vector((0, -0.0075, 0))
+    decal("family_photo", fw - 0.002, fh - 0.002, face, (tilt, 0, -math.pi / 2), os.path.join(HERE, "photos", "family-photo.jpg"), rough=0.3)
+    box("frame_easel", (0.012, 0.004, 0.18), fc + Vector((0.05, 0, -0.02)), linen, bevel=0.001, rot=(0, 0.45, 0))
+
+
 # ----------------------------------------------------------------------------- west: door, mirror, rack
 def build_west():
     x = -HX
@@ -1346,6 +1493,7 @@ build_bookshelf()
 build_nook()
 build_desk()
 build_west()
+build_keepsakes()
 build_outside()
 
 scene.render.engine = "CYCLES"
@@ -1367,7 +1515,7 @@ scene.view_settings.exposure = 1.1
 os.makedirs(args.out, exist_ok=True)
 if args.blend:
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(args.out, "room.blend"))
-CLOSE = {"rack": ((-0.55, 0.35, 1.25), (-1.75, 1.0, 1.05)), "piano": ((0.5, 0.85, 1.3), (1.9, 0.98, 0.8)), "chair": ((0.2, -0.35, 1.35), (1.6, -1.2, 0.55)), "shoes": ((-1.0, 0.75, 0.75), (-1.7, 0.7, 0.2)), "shelf": ((0.0, 0.6, 1.2), (0.0, 1.8, 1.1)), "desktop": ((0.05, -0.85, 1.2), (0.05, -1.8, 0.85))}
+CLOSE = {"mirror": ((-0.95, -0.25, 1.45), (-1.9, 0.12, 1.35)), "sill": ((1.25, 0.25, 1.35), (2.0, 0.05, 0.95)), "scroll": ((0.95, 0.75, 1.55), (1.42, 1.8, 1.55)), "table": ((0.9, -0.2, 1.1), (1.6, -0.5, 0.55)), "elephant": ((-0.4, 0.95, 1.2), (-0.4, 1.8, 1.05)), "rack": ((-0.55, 0.35, 1.25), (-1.75, 1.0, 1.05)), "piano": ((0.5, 0.85, 1.3), (1.9, 0.98, 0.8)), "chair": ((0.2, -0.35, 1.35), (1.6, -1.2, 0.55)), "shoes": ((-1.0, 0.75, 0.75), (-1.7, 0.7, 0.2)), "shelf": ((0.0, 0.6, 1.2), (0.0, 1.8, 1.1)), "desktop": ((0.05, -0.85, 1.2), (0.05, -1.8, 0.85))}
 
 
 def close_camera(v):
