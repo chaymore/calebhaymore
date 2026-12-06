@@ -6,8 +6,8 @@
  */
 export type MouthFit = { cx: number; cy: number; halfWidth: number; slope: number; center: number; upper: number; lower: number };
 
-// On the scan's own lip line, centered under the nose tip (x = 0.046).
-export const MOUTH_FIT: MouthFit = { cx: 0.03, cy: 0.016, halfWidth: 0.21, slope: -0.075, center: 0.046, upper: 0.03, lower: 0.036 };
+// On the December 2026 scan's lip line, centered under the nose (x = 0.045).
+export const MOUTH_FIT: MouthFit = { cx: 0.041, cy: -0.006, halfWidth: 0.187, slope: -0.043, center: 0.045, upper: 0.03, lower: 0.036 };
 
 const KEYS: (keyof MouthFit)[] = ['cx', 'cy', 'halfWidth', 'slope', 'center', 'upper', 'lower'];
 const LIMITS: Record<keyof MouthFit, [number, number]> = {

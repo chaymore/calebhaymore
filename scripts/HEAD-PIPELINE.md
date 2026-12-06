@@ -1,12 +1,13 @@
 # Rebuilding the portrait
 
-Requires an Apple Silicon Mac with Object Capture support, Swift command-line tools, ffmpeg, and Python with numpy, pillow, scipy, and trimesh.
+Requires Python with numpy, pillow, scipy, trimesh, and fast-simplification.
 
-1. Extract the source movie to a private working directory with ffmpeg, at 4 frames per second, full resolution and JPEG quality 2.
-2. Compile `reconstruct-head.swift` with `swiftc -parse-as-library`; run with the frames directory and output `.usdz` path. Check for `requestComplete` and `processingComplete`.
-3. Run `export-head.swift` with the USDZ source and OBJ destination using Swift. Unzip the USDZ into `unpacked/` alongside the OBJ to expose its texture files.
-4. Run `prepare-head.py MODEL_DIRECTORY public/head`. It expects `head.obj` plus `unpacked/0/*tex*` from this reconstruction. The crop above y=0.575, rotation, origin, and lip anchor are specific to Caleb’s scan. Inspect a new scan before reusing them.
-5. The script samples the entire bust at one continuous surface density, preserves the closed lip geometry, thins the lower chest, and emits quantized version-2 bust assets. Stable seeds preserve sampling across rebuilds of the same mesh.
-6. Build the website and visually check front, profiles, back, mobile, and both rendering modes. Opening Ask Caleb should hold the bust facing the camera.
+1. Put the private scan files, `Caleb.obj` and `Caleb.1001.jpg`, in a working directory outside the repository.
+2. Run `python prepare-head.py MODEL_DIRECTORY public/head`.
+3. The script places the scan in head space with a fixed similarity transform (`ROTATION`, `SCALE`, `OFFSET`). The transform puts the pupils on the rig's eye centres, (-.170, .486) and (.268, .486) with the cornea at z = .6, and the lips near (.03, .016, .70). `MOUTH` records the measured lip-line centre and depth.
+4. The script removes the shirt collar with a slanted plane under the jaw (`neck_cut`), removes a reconstruction fin on the crown, and keeps the largest connected piece.
+5. The script samples the surface evenly, rank-maps texture luminance onto the previous scan's tone curve, fades the neck toward the cut, and writes quantized version-2 bust assets. It decimates the occluding surface to 30,000 triangles. Fixed seeds make rebuilds identical.
+6. If the scan changes, refit the transform: render the scan face-on, mark the pupils and lip centre, and solve a similarity transform onto the targets above. Then re-measure `MOUTH_FIT` in `src/scripts/portrait-mouth.ts`, or calibrate it with `?mouth` on the site.
+7. Build the website and visually check front, profiles, back, mobile, an open mouth, and both rendering modes. Opening Ask Caleb should hold the bust facing the camera.
 
-Source video and full reconstruction stay outside the repository. Public assets contain the cropped head and shoulders. See `docs/HEAD-PORTRAIT.md` for the binary format and visual reference.
+The scan stays outside the repository. Public assets contain only the cropped head and neck. See `docs/HEAD-PORTRAIT.md` for the binary format.

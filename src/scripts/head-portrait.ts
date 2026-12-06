@@ -39,7 +39,7 @@ export async function initHeadPortrait(root: HTMLElement) {
     renderer = new THREE.WebGLRenderer({canvas, antialias:true, preserveDrawingBuffer:import.meta.env.DEV});
     renderer.setClearColor(0xffffff);
     renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-    const responses = await Promise.all(['/head/bust.json','/head/bust-points.bin','/head/bust-surface.bin'].map(url => fetch(`${url}?revision=continuous-mouth-3`,{signal:events.signal})));
+    const responses = await Promise.all(['/head/bust.json','/head/bust-points.bin','/head/bust-surface.bin'].map(url => fetch(`${url}?revision=head-scan-2026-12`,{signal:events.signal})));
     if(responses.some(response => !response.ok)) throw new Error('Portrait asset unavailable');
     const [meta, pointBuffer, surfaceBuffer] = await Promise.all([responses[0].json(), responses[1].arrayBuffer(), responses[2].arrayBuffer()]);
     if(meta.version !== 2 || pointBuffer.byteLength !== meta.count*14 || surfaceBuffer.byteLength%18 !== 0) throw new Error('Invalid portrait data');
@@ -109,8 +109,9 @@ export async function initHeadPortrait(root: HTMLElement) {
     const resize=()=>{
       const w=root.clientWidth,h=root.clientHeight;if(!w||!h)return;
       renderer!.setSize(w,h,false);
-      const aspect=w/h,vertical=Math.max(3.95,3.8/aspect);
-      camera.left=-vertical*aspect/2;camera.right=vertical*aspect/2;camera.top=vertical/2;camera.bottom=-vertical/2;
+      // The head-and-neck scan is framed close, centred a little above the lips.
+      const aspect=w/h,vertical=Math.max(2.7,2.0/aspect),frameY=.42;
+      camera.left=-vertical*aspect/2;camera.right=vertical*aspect/2;camera.top=frameY+vertical/2;camera.bottom=frameY-vertical/2;
       camera.updateProjectionMatrix();
       uniforms.pointScale.value=Math.max(.6,Math.min(1.3,h/vertical/180));
       render();
