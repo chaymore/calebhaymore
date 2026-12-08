@@ -70,14 +70,11 @@ const v = '?v=fjord-1';
   <button type="button" class="sr-only" data-chat-toggle aria-expanded="false" tabindex="-1" aria-hidden="true">Ask Caleb</button>
 
   <div class="scene-veil" data-veil aria-hidden="true"></div>
-  <p class="scene-caption">
-    <svg class="orn" viewBox="0 0 52 12" aria-hidden="true"><path d="M6 0 12 6 6 12 0 6Z M46 0 52 6 46 12 40 6Z M26 1a5 5 0 1 1 0 10a5 5 0 1 1 0-10Zm0 2.2a2.8 2.8 0 1 0 0 5.6a2.8 2.8 0 1 0 0-5.6Z" fill-rule="evenodd"/></svg><span class="scene-name">Caleb Haymore</span>
-  </p>
   <noscript><style>.spot{display:none}</style></noscript>
 </section>
 
 <style>
-  /* Caleb's design system, kept natural: a bookmark ribbon, an arched bookplate, ribbon tags
+  /* Caleb's design system, kept natural: ribbon tags
      and a letter on paper. Tokens come from src/styles/caleb.css. The scene keeps the light
      palette in dark mode too, because it sits on a sunlit painting. */
   .scene {
@@ -95,6 +92,9 @@ const v = '?v=fjord-1';
   .fisher-turn { opacity: 0; }
   .scene[data-state="turning"] .fisher-turn, .scene[data-state="talk"] .fisher-turn { opacity: 1; }
   .scene[data-state="turning"] .fisher-back, .scene[data-state="talk"] .fisher-back { opacity: 0; }
+  /* Hovering the fisherman makes him look back over his shoulder. */
+  .scene:not([data-state]):has(.spot-fisher:hover, .spot-fisher:focus-visible) .fisher-turn { opacity: 1; transition-duration: .45s; }
+  .scene:not([data-state]):has(.spot-fisher:hover, .spot-fisher:focus-visible) .fisher-back { opacity: 0; transition-duration: .45s; }
   .orn { display: block; width: 52px; height: 12px; fill: var(--gold-l); }
 
   /* Hotspots: invisible. Visitors find them by exploring. */
@@ -114,11 +114,6 @@ const v = '?v=fjord-1';
   .scene-veil { position: absolute; inset: 0; z-index: 5; background: #1B2E1E; opacity: 0; pointer-events: none; transition: opacity .9s ease; }
   .scene-veil.is-dark { opacity: 1; }
 
-  /* Caption: an arched bookplate, like an ex libris label pasted inside a cover. */
-  .scene-caption { position: absolute; left: 32px; bottom: 32px; z-index: 1; margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: calc(100% - 64px); padding: 26px 32px 18px; background: var(--paper); color: var(--ink-l); text-align: center; border-radius: 50% 50% 0 0 / 44px 44px 0 0; pointer-events: none; transition: opacity .5s; }
-  .scene-caption::before { content: ''; position: absolute; inset: 6px; border: 1px solid var(--gold-l); border-radius: 50% 50% 0 0 / 39px 39px 0 0; }
-  .scene[data-state] .scene-caption { opacity: 0; }
-  .scene-name { font: 400 28px/34px var(--serif); }
 
   /* Ask Caleb: a letter on paper with a gold frame, written by the water. */
   [hidden] { display: none !important; }
@@ -150,9 +145,6 @@ const v = '?v=fjord-1';
   .portrait-chat footer span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .portrait-chat footer button { color: var(--forest-l) !important; text-decoration: underline; text-decoration-color: var(--gold-l); text-underline-offset: 4px; }
   @media (max-width: 759px) {
-    .scene-caption { left: 50%; transform: translateX(-50%); bottom: 20px; width: max-content; max-width: calc(100% - 32px); padding: 22px 24px 14px; }
-    .scene[data-state] .scene-caption { transform: translateX(-50%); }
-    .scene-name { font-size: 24px; line-height: 30px; }
     .leave { left: 12px; top: 14px; }
     .portrait-chat { left: 8px; right: 8px; top: auto; bottom: 8px; transform: none; width: auto; max-height: 52%; }
     .portrait-chat header { padding: 22px 24px 4px; }
@@ -165,7 +157,7 @@ const v = '?v=fjord-1';
     .chat-log { max-height: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .fisher, .scene-close, .scene-canvas, .scene-caption { transition: none; }
+    .fisher, .scene-close, .scene-canvas { transition: none; }
   }
 </style>
 
