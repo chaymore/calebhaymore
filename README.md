@@ -1,6 +1,6 @@
 # Caleb Haymore
 
-Astro/TypeScript personal site deployed to GitHub Pages. The home page is an interactive Three.js stippled portrait with an optional, retrieval-grounded Q&A voice.
+Astro/TypeScript personal site deployed to GitHub Pages. The home page is a painted fjord. Click the cabin to zoom into the 3D room (`/room`). Click the fisherman: he turns around, and you can ask him questions through the retrieval-grounded Q&A voice.
 
 ## Local site
 
@@ -9,7 +9,7 @@ npm ci
 npm run dev
 ```
 
-Set `PUBLIC_PORTRAIT_API_URL` to the deployed Worker URL to enable **Ask Caleb**. When it is absent, the control stays disabled and the rest of the portrait works normally.
+Set `PUBLIC_PORTRAIT_API_URL` to the deployed Worker URL to enable **Ask Caleb**. When it is absent, the fisherman still turns, but the chat stays closed.
 
 ## Portrait Q&A architecture
 
@@ -44,8 +44,9 @@ Every push to a branch other than `main` builds the site and publishes it to Clo
 
 ## Key files
 
-- `src/components/HeadPortrait.astro` — portrait and Q&A interface
-- `src/scripts/head-portrait.ts` — Three.js portrait runtime
+- `src/components/FjordScene.astro`, `src/scripts/scene/*` — the home-page painting, panning, zooms, and the talking fisherman (see [`scripts/SCENE-PIPELINE.md`](scripts/SCENE-PIPELINE.md))
+- `src/pages/room.astro`, `src/scripts/room/*` — the 3D room behind the cabin door
+- `src/scripts/head-portrait.ts` — Three.js scan portrait runtime, now used only by `/portrait-lab`
 - `src/scripts/portrait-styles.ts`, `src/scripts/portrait-mesh.ts`, `src/pages/portrait-lab.astro` — plaster, ink, and photo styles and the side-by-side comparison page
 - `src/scripts/portrait-chat.ts` — streamed chat, browser speech input, and generated speech client
 - `src/scripts/portrait-speech-input.ts` — Web Speech API session; no microphone stream and no mouth analysis

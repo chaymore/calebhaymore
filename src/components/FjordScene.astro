@@ -1,0 +1,162 @@
+---
+// The home page painting. Assets come from scripts/prepare-scene.py.
+import scene from '../../public/scene/scene.json';
+
+const apiBase = import.meta.env.PUBLIC_PORTRAIT_API_URL ?? '';
+const P = scene.painting;
+const C = scene.close;
+const pct = (value: number, total: number) => `${(value / total * 100).toFixed(3)}%`;
+const box = (r: { x: number; y: number; width: number; height: number }, size: { width: number; height: number }) =>
+  `left:${pct(r.x, size.width)};top:${pct(r.y, size.height)};width:${pct(r.width, size.width)};height:${pct(r.height, size.height)}`;
+
+// Hit areas and focus points, in painting pixels.
+const houseArea = { x: 320, y: 467, width: 860, height: 560 };
+const fisherArea = { x: 2370, y: 960, width: 210, height: 350 };
+const meta = {
+  painting: P,
+  close: C,
+  house: { door: { x: 996, y: 796 } },
+  fisher: { head: { x: 2468, y: 1030 } },
+  face: { x: 2003, y: 585 },
+};
+const v = '?v=fjord-1';
+---
+<section
+  class="scene"
+  data-scene
+  data-api-base={apiBase}
+  data-meta={JSON.stringify(meta)}
+  data-paint={`/scene/painting-3840.jpg${v}`}
+  data-masks={`/scene/masks.png${v}`}
+  data-room="/room"
+  aria-label="A painting of a fjord at golden hour. A cabin stands among the birches on the left. A man in a hat fishes from the rocks on the right."
+>
+  <div class="scene-stage" data-stage>
+    <img class="scene-still" data-still src={`/scene/painting-1920.jpg${v}`} alt="" width={P.width} height={P.height} fetchpriority="high" decoding="async" draggable="false" />
+    <canvas class="scene-canvas" data-canvas aria-hidden="true"></canvas>
+    <img class="fisher fisher-back" src={`/scene/fisher-back.webp${v}`} alt="" style={box(scene.fisher, P)} draggable="false" />
+    <img class="fisher fisher-turn" src={`/scene/fisher-turn.webp${v}`} alt="" style={box(scene.fisher, P)} draggable="false" />
+    <button type="button" class="spot spot-house" data-spot="house" style={box(houseArea, P)} aria-label="Step inside the house: Caleb's room">
+      <span class="spot-label">Step inside</span>
+    </button>
+    <button type="button" class="spot spot-fisher" data-spot="fisher" style={box(fisherArea, P)} aria-label="Talk to the fisherman: it is Caleb">
+      <span class="spot-label">Say hello</span>
+    </button>
+  </div>
+
+  <div class="scene-close" data-close hidden aria-hidden="true">
+    <div class="close-frame">
+      <div class="close-art" data-close-art>
+        <img src={`/scene/close-2560.jpg${v}`} srcset={`/scene/close-1280.jpg${v} 1280w, /scene/close-2560.jpg${v} 2560w`} sizes="200vw" alt="Caleb, in a wide-brimmed hat and a wool coat, has turned from his fishing to face you." width={C.width} height={C.height} loading="lazy" draggable="false" />
+        {(['m1', 'm2', 'm3', 'blink'] as const).map((name) => (
+          <img class="face-frame" data-face={name} src={`/scene/face-${name}.webp${v}`} alt="" style={box(scene.face[name], C)} loading="lazy" draggable="false" />
+        ))}
+      </div>
+    </div>
+    <button type="button" class="leave" data-leave>← Back to the water</button>
+    <p class="offline" data-offline hidden>He is listening, but conversation is offline right now.</p>
+  </div>
+
+  <aside class="portrait-chat" data-chat-panel aria-label="Ask Caleb" hidden>
+    <header><span>ASK CALEB</span><button type="button" data-chat-close aria-label="Close questions and walk back">×</button></header>
+    <div class="chat-log" data-chat-log role="log" aria-live="polite">
+      <p class="chat-message chat-assistant">Hey. Ask me about my work, interests, family, or favorite books. Questions are saved so I can make my answers better.</p>
+    </div>
+    <form data-chat-form>
+      <label class="sr-only" for="portrait-question">Question for Caleb</label>
+      <input id="portrait-question" data-chat-input maxlength="600" autocomplete="off" placeholder="What are you working on?" />
+      <button type="button" data-chat-mic aria-pressed="false" aria-label="Speak a question" title="Tap to talk, or hold to talk">mic</button>
+      <button type="submit" data-chat-submit>Ask</button>
+    </form>
+    <footer><span data-chat-note role="status"></span><button type="button" data-chat-replay hidden>speak</button></footer>
+  </aside>
+  <button type="button" class="sr-only" data-chat-toggle aria-expanded="false" tabindex="-1" aria-hidden="true">Ask Caleb</button>
+
+  <div class="scene-veil" data-veil aria-hidden="true"></div>
+  <p class="scene-caption">
+    <span class="scene-name">Caleb Haymore</span>
+    <span class="scene-hint" aria-hidden="true"><span class="hint-touch">Drag to look around. Tap the house or the fisherman.</span><span class="hint-mouse">Click the house or the fisherman.</span></span>
+  </p>
+  <noscript><style>.spot,.scene-hint{display:none}</style></noscript>
+</section>
+
+<style>
+  .scene { position: fixed; inset: 0; overflow: hidden; background: #2b2a26; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: default; }
+  .scene-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+  .scene-still, .scene-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .scene-canvas { opacity: 0; transition: opacity .6s; }
+  .scene[data-live="true"] .scene-canvas { opacity: 1; }
+  .fisher { position: absolute; pointer-events: none; transition: opacity .55s ease; }
+  .fisher-turn { opacity: 0; }
+  .scene[data-state="turning"] .fisher-turn, .scene[data-state="talk"] .fisher-turn { opacity: 1; }
+  .scene[data-state="turning"] .fisher-back, .scene[data-state="talk"] .fisher-back { opacity: 0; }
+
+  .spot { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 40%; -webkit-tap-highlight-color: transparent; }
+  .spot::before { content: ''; position: absolute; inset: 8%; border-radius: inherit; background: radial-gradient(closest-side, rgba(255, 226, 160, .16), transparent); opacity: 0; transition: opacity .4s; }
+  .spot:hover::before, .spot:focus-visible::before { opacity: 1; }
+  .spot:focus-visible { outline: 3px solid rgba(255, 240, 210, .85); outline-offset: 6px; }
+  .spot-label { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, -8px) scale(var(--label-scale, 1)); transform-origin: 50% 100%; white-space: nowrap; padding: 6px 10px; border: 1px solid rgba(255, 244, 222, .55); background: rgba(24, 22, 18, .55); color: #fbf3e2; font: 600 28px/1 ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase; opacity: 0; transition: opacity .35s; pointer-events: none; backdrop-filter: blur(3px); }
+  .spot-fisher .spot-label { font-size: 26px; }
+  .spot:hover .spot-label, .spot:focus-visible .spot-label { opacity: 1; }
+  /* On touch screens the labels stay up, so it is clear what can be tapped. */
+  @media (hover: none) { .scene[data-ready="true"]:not([data-state]) .spot-label { opacity: .92; animation: settle 1.2s 1.2s both; } }
+  .scene[data-state] .spot { pointer-events: none; }
+  .scene[data-state] .spot-label { opacity: 0 !important; }
+  @keyframes settle { from { opacity: 0; } }
+
+  .scene-close { position: absolute; inset: 0; z-index: 2; opacity: 0; transition: opacity .8s ease; pointer-events: none; overflow: hidden; background: #2b2a26; }
+  .scene[data-state="talk"] .scene-close { opacity: 1; pointer-events: auto; }
+  .close-frame { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .close-art { position: relative; transform-origin: 78% 45%; }
+  .close-art > img:first-child { display: block; width: 100%; height: 100%; }
+  .face-frame { position: absolute; opacity: 0; pointer-events: none; }
+  .leave { position: absolute; top: 14px; left: 14px; z-index: 3; min-height: 44px; padding: 0 14px; border: 1px solid rgba(255, 244, 222, .55); background: rgba(24, 22, 18, .5); color: #fbf3e2; font: 11px/1 ui-monospace, monospace; letter-spacing: .08em; cursor: pointer; backdrop-filter: blur(3px); }
+  .leave:hover, .leave:focus-visible { background: rgba(24, 22, 18, .8); outline: 2px solid #fbf3e2; outline-offset: 2px; }
+  .offline { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); margin: 0; padding: 10px 14px; background: rgba(24, 22, 18, .6); color: #fbf3e2; font: 11px/1.4 ui-monospace, monospace; }
+
+  .scene-veil { position: absolute; inset: 0; z-index: 5; background: #0d0c0a; opacity: 0; pointer-events: none; transition: opacity .9s ease; }
+  .scene-veil.is-dark { opacity: 1; }
+
+  .scene-caption { position: absolute; left: clamp(14px, 3vw, 32px); bottom: clamp(14px, 3vw, 28px); z-index: 1; margin: 0; display: flex; flex-direction: column; gap: 6px; color: #fbf3e2; text-shadow: 0 1px 10px rgba(0, 0, 0, .7); pointer-events: none; transition: opacity .5s; }
+  .scene[data-state] .scene-caption { opacity: 0; }
+  .scene-name { font: 400 clamp(1.15rem, 1vw + .8rem, 1.6rem)/1.1 Georgia, 'Times New Roman', serif; letter-spacing: .01em; }
+  .scene-hint { font: 10px/1.4 ui-monospace, monospace; letter-spacing: .08em; opacity: .85; }
+  .hint-mouse { display: none; }
+  @media (hover: hover) and (pointer: fine) { .hint-mouse { display: inline; } .hint-touch { display: none; } }
+
+  /* Ask Caleb, restyled for the painting. */
+  [hidden] { display: none !important; }
+  .portrait-chat { position: absolute; z-index: 4; left: clamp(16px, 4vw, 56px); top: 50%; transform: translateY(-50%); width: min(390px, calc(100% - 32px)); max-height: min(560px, calc(100% - 120px)); display: flex; flex-direction: column; border: 1px solid rgba(255, 244, 222, .35); background: rgba(22, 20, 17, .78); color: #f5ecda; box-shadow: 0 18px 50px rgba(0, 0, 0, .35); font: 11px/1.5 ui-monospace, monospace; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); user-select: text; -webkit-user-select: text; }
+  .portrait-chat header, .portrait-chat footer { display: flex; align-items: center; justify-content: space-between; min-height: 38px; padding: 0 10px; color: #cbbfa8; letter-spacing: .08em; }
+  .portrait-chat header { border-bottom: 1px solid rgba(255, 244, 222, .18); }
+  .portrait-chat button { white-space: nowrap; font: 10px/1.4 ui-monospace, monospace; letter-spacing: .06em; color: #cbbfa8; border: 0; background: none; min-height: 44px; padding: 8px; cursor: pointer; }
+  .portrait-chat button:hover, .portrait-chat button:focus-visible { color: #fff; }
+  .portrait-chat button:disabled { opacity: .4; cursor: wait; }
+  .portrait-chat header button, .portrait-chat footer button { min-height: 32px; padding: 4px 6px; font-size: 14px; }
+  .portrait-chat footer button { font-size: 10px; }
+  .chat-log { display: flex; flex-direction: column; gap: 9px; flex: 1; min-height: 60px; max-height: 320px; overflow: auto; padding: 12px; }
+  .chat-message { max-width: 90%; margin: 0; padding: 8px 10px; border: 1px solid rgba(255, 244, 222, .2); background: rgba(255, 255, 255, .06); white-space: pre-wrap; }
+  .chat-user { align-self: flex-end; background: #f5ecda; color: #1b1915; border-color: #f5ecda; }
+  .chat-assistant { align-self: flex-start; }
+  .portrait-chat form { display: flex; border-top: 1px solid rgba(255, 244, 222, .18); }
+  .portrait-chat input { flex: 1; min-width: 0; height: 44px; border: 0; padding: 0 12px; outline: none; font: 16px ui-monospace, monospace; background: rgba(255, 255, 255, .08); color: #fff; }
+  .portrait-chat input::placeholder { color: #a99f8c; }
+  .portrait-chat form button { border-left: 1px solid rgba(255, 244, 222, .18); color: #f5ecda; }
+  .portrait-chat [data-chat-mic] { min-width: 52px; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .portrait-chat [data-chat-mic][aria-pressed="true"] { background: #f5ecda; color: #1b1915; }
+  .portrait-chat footer { min-height: 28px; font-size: 9px; }
+  .portrait-chat footer span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (max-width: 759px) {
+    .portrait-chat { left: 12px; right: 12px; top: auto; bottom: max(12px, env(safe-area-inset-bottom)); transform: none; width: auto; max-height: 46%; }
+    .chat-log { max-height: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fisher, .scene-close, .scene-canvas, .scene-caption { transition: none; }
+  }
+</style>
+
+<script>
+  import { initScene } from '../scripts/scene/scene';
+  const root = document.querySelector<HTMLElement>('[data-scene]');
+  if (root) initScene(root);
+</script>

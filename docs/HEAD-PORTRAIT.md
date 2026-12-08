@@ -1,5 +1,7 @@
 # Caleb’s reconstructed portrait
 
+The scan portrait is no longer on the home page. The home page is now a painted fjord (see `scripts/SCENE-PIPELINE.md`), and the fisherman's painted face is based on renders of this scan. The scan portrait lives on at `/portrait-lab` for future use.
+
 Built from Caleb's December 2026 textured head scan (`Caleb.obj` with an 8K texture, `Caleb.1001.jpg`). It replaces the September 2026 reconstruction from an orbit video. The new scan has even lighting, open eyes, and sharper hair and skin detail. It covers the head and neck only, so the portrait is now framed on the head instead of head and shoulders.
 
 The portrait uses 116,181 black stipples on white. The bust uses continuous surface sampling. Texture luminance and surface lighting subtly control dot size rather than gray color. The scan's luminance is rank-mapped onto the previous scan's tone curve, so the renderer's dot sizing still applies. An invisible, decimated surface occludes rear-facing points. The neck fades out through decreasing point density above a slanted cut under the jaw, which also removes the shirt collar. ASCII remains an optional rendering mode.
@@ -19,7 +21,7 @@ The jaw hinges near the ears, so the chin swings down and back while the cheeks 
 
 ## Other styles
 
-The same scan can be drawn four ways. `/portrait-lab` shows them side by side; any of them opens on the home page with `?style=`:
+The same scan can be drawn four ways. `/portrait-lab` shows them side by side:
 
 | Style | Draws | Assets |
 | --- | --- | --- |

@@ -1,0 +1,43 @@
+{
+ "version": 1,
+ "painting": {
+  "width": 3840,
+  "height": 1648
+ },
+ "fisher": {
+  "x": 2376,
+  "y": 995,
+  "width": 519,
+  "height": 335
+ },
+ "close": {
+  "width": 2560,
+  "height": 1440
+ },
+ "face": {
+  "m1": {
+   "x": 1828,
+   "y": 568,
+   "width": 308,
+   "height": 328
+  },
+  "m2": {
+   "x": 1828,
+   "y": 568,
+   "width": 308,
+   "height": 328
+  },
+  "m3": {
+   "x": 1828,
+   "y": 568,
+   "width": 308,
+   "height": 328
+  },
+  "blink": {
+   "x": 1872,
+   "y": 465,
+   "width": 268,
+   "height": 79
+  }
+ }
+}
