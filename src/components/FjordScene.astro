@@ -1,0 +1,176 @@
+---
+// The home page painting. Assets come from scripts/prepare-scene.py.
+import scene from '../../public/scene/scene.json';
+
+const apiBase = import.meta.env.PUBLIC_PORTRAIT_API_URL ?? '';
+const P = scene.painting;
+const C = scene.close;
+const pct = (value: number, total: number) => `${(value / total * 100).toFixed(3)}%`;
+const box = (r: { x: number; y: number; width: number; height: number }, size: { width: number; height: number }) =>
+  `left:${pct(r.x, size.width)};top:${pct(r.y, size.height)};width:${pct(r.width, size.width)};height:${pct(r.height, size.height)}`;
+
+// Hit areas and focus points, in painting pixels.
+const houseArea = { x: 320, y: 467, width: 860, height: 560 };
+const fisherArea = { x: 2370, y: 960, width: 210, height: 350 };
+const meta = {
+  painting: P,
+  close: C,
+  house: { door: { x: 996, y: 796 } },
+  fisher: { head: { x: 2468, y: 1030 } },
+  face: { x: 2003, y: 585 },
+};
+const v = '?v=fjord-1';
+---
+<section
+  class="scene"
+  data-scene
+  data-api-base={apiBase}
+  data-meta={JSON.stringify(meta)}
+  data-paint={`/scene/painting-3840.jpg${v}`}
+  data-masks={`/scene/masks.png${v}`}
+  data-room="/room"
+  aria-label="A painting of a fjord at golden hour. A cabin stands among the birches on the left. A man in a hat fishes from the rocks on the right."
+>
+  <div class="scene-stage" data-stage>
+    <img class="scene-still" data-still src={`/scene/painting-1920.jpg${v}`} alt="" width={P.width} height={P.height} fetchpriority="high" decoding="async" draggable="false" />
+    <canvas class="scene-canvas" data-canvas aria-hidden="true"></canvas>
+    <img class="fisher fisher-back" src={`/scene/fisher-back.webp${v}`} alt="" style={box(scene.fisher, P)} draggable="false" />
+    <img class="fisher fisher-turn" src={`/scene/fisher-turn.webp${v}`} alt="" style={box(scene.fisher, P)} draggable="false" />
+    <button type="button" class="spot spot-house" data-spot="house" style={box(houseArea, P)} aria-label="Step inside the house: Caleb's room"></button>
+    <button type="button" class="spot spot-fisher" data-spot="fisher" style={box(fisherArea, P)} aria-label="Talk to the fisherman: it is Caleb"></button>
+  </div>
+
+  <div class="scene-close" data-close hidden aria-hidden="true">
+    <div class="close-frame">
+      <div class="close-art" data-close-art>
+        <img src={`/scene/close-2560.jpg${v}`} srcset={`/scene/close-1280.jpg${v} 1280w, /scene/close-2560.jpg${v} 2560w`} sizes="200vw" alt="Caleb, in a wide-brimmed hat and a wool coat, has turned from his fishing to face you." width={C.width} height={C.height} loading="lazy" draggable="false" />
+        {(['m1', 'm2', 'm3', 'blink'] as const).map((name) => (
+          <img class="face-frame" data-face={name} src={`/scene/face-${name}.webp${v}`} alt="" style={box(scene.face[name], C)} loading="lazy" draggable="false" />
+        ))}
+      </div>
+    </div>
+    <button type="button" class="leave ribbon-tag" data-leave>← Back to the water</button>
+    <p class="offline" data-offline hidden>He is listening, but conversation is offline right now.</p>
+  </div>
+
+  <aside class="portrait-chat" data-chat-panel aria-label="Ask Caleb" hidden>
+    <header><h2 class="chat-title">Ask Caleb</h2><svg class="orn" viewBox="0 0 52 12" aria-hidden="true"><path d="M6 0 12 6 6 12 0 6Z M46 0 52 6 46 12 40 6Z M26 1a5 5 0 1 1 0 10a5 5 0 1 1 0-10Zm0 2.2a2.8 2.8 0 1 0 0 5.6a2.8 2.8 0 1 0 0-5.6Z" fill-rule="evenodd"/></svg><button type="button" class="chat-close" data-chat-close aria-label="Close questions and walk back">Close</button></header>
+    <div class="chat-log" data-chat-log role="log" aria-live="polite">
+      <p class="chat-message chat-assistant">Hey.</p>
+    </div>
+    <form data-chat-form>
+      <label class="sr-only" for="portrait-question">Question for Caleb</label>
+      <input id="portrait-question" data-chat-input maxlength="600" autocomplete="off" placeholder="What are you working on?" />
+      <button type="button" class="chat-mic" data-chat-mic aria-pressed="false" aria-label="Speak a question" title="Tap to talk, or hold to talk">mic</button>
+      <button type="submit" class="chat-ask" data-chat-submit>Ask</button>
+    </form>
+    <p class="chat-privacy">Questions are saved.</p>
+    <footer><span data-chat-note role="status"></span><button type="button" data-chat-replay hidden>speak</button></footer>
+  </aside>
+  <button type="button" class="sr-only" data-chat-toggle aria-expanded="false" tabindex="-1" aria-hidden="true">Ask Caleb</button>
+
+  <div class="scene-veil" data-veil aria-hidden="true"></div>
+  <p class="scene-caption">
+    <svg class="orn" viewBox="0 0 52 12" aria-hidden="true"><path d="M6 0 12 6 6 12 0 6Z M46 0 52 6 46 12 40 6Z M26 1a5 5 0 1 1 0 10a5 5 0 1 1 0-10Zm0 2.2a2.8 2.8 0 1 0 0 5.6a2.8 2.8 0 1 0 0-5.6Z" fill-rule="evenodd"/></svg><span class="scene-name">Caleb Haymore</span>
+  </p>
+  <noscript><style>.spot{display:none}</style></noscript>
+</section>
+
+<style>
+  /* Caleb's design system, kept natural: a bookmark ribbon, an arched bookplate, ribbon tags
+     and a letter on paper. Tokens come from src/styles/caleb.css. The scene keeps the light
+     palette in dark mode too, because it sits on a sunlit painting. */
+  .scene {
+    --paper: #F6F3EA; --ink-l: #162418; --muted-l: #56624F; --gold-l: #D9A62E; --gold-text-l: #8A6412;
+    --forest-l: #2C4A30; --rule-l: #D6D9CF;
+    position: fixed; inset: 0; overflow: hidden; background: #1B2E1E; color: var(--ink-l);
+    font: 400 16px/26px var(--sans); -webkit-font-smoothing: antialiased;
+    touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: default;
+  }
+  .scene-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+  .scene-still, .scene-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .scene-canvas { opacity: 0; transition: opacity .6s; }
+  .scene[data-live="true"] .scene-canvas { opacity: 1; }
+  .fisher { position: absolute; pointer-events: none; transition: opacity .55s ease; }
+  .fisher-turn { opacity: 0; }
+  .scene[data-state="turning"] .fisher-turn, .scene[data-state="talk"] .fisher-turn { opacity: 1; }
+  .scene[data-state="turning"] .fisher-back, .scene[data-state="talk"] .fisher-back { opacity: 0; }
+  .orn { display: block; width: 52px; height: 12px; fill: var(--gold-l); }
+
+  /* Hotspots: invisible. Visitors find them by exploring. */
+  .spot { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .spot:focus-visible { outline: 4px solid #E2B54A; outline-offset: 6px; }
+  .scene[data-state] .spot { pointer-events: none; }
+
+  .scene-close { position: absolute; inset: 0; z-index: 2; opacity: 0; transition: opacity .8s ease; pointer-events: none; overflow: hidden; background: #1B2E1E; }
+  .scene[data-state="talk"] .scene-close { opacity: 1; pointer-events: auto; }
+  .close-frame { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .close-art { position: relative; transform-origin: 78% 45%; }
+  .close-art > img:first-child { display: block; width: 100%; height: 100%; }
+  .face-frame { position: absolute; opacity: 0; pointer-events: none; }
+  .leave { position: absolute; top: 20px; left: 28px; z-index: 3; background: var(--paper); color: var(--forest-l); }
+  .offline { position: absolute; left: 50%; bottom: 32px; transform: translateX(-50%); margin: 0; padding: 10px 24px; background: var(--paper); color: var(--ink-l); font: 400 19px/26px var(--serif); }
+
+  .scene-veil { position: absolute; inset: 0; z-index: 5; background: #1B2E1E; opacity: 0; pointer-events: none; transition: opacity .9s ease; }
+  .scene-veil.is-dark { opacity: 1; }
+
+  /* Caption: an arched bookplate, like an ex libris label pasted inside a cover. */
+  .scene-caption { position: absolute; left: 32px; bottom: 32px; z-index: 1; margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: calc(100% - 64px); padding: 26px 32px 18px; background: var(--paper); color: var(--ink-l); text-align: center; border-radius: 50% 50% 0 0 / 44px 44px 0 0; pointer-events: none; transition: opacity .5s; }
+  .scene-caption::before { content: ''; position: absolute; inset: 6px; border: 1px solid var(--gold-l); border-radius: 50% 50% 0 0 / 39px 39px 0 0; }
+  .scene[data-state] .scene-caption { opacity: 0; }
+  .scene-name { font: 400 28px/34px var(--serif); }
+
+  /* Ask Caleb: a letter on paper with a gold frame, written by the water. */
+  [hidden] { display: none !important; }
+  .portrait-chat { position: absolute; z-index: 4; left: 32px; top: 50%; transform: translateY(-50%); width: min(420px, calc(100% - 64px)); max-height: min(640px, calc(100% - 120px)); display: flex; flex-direction: column; background: var(--paper); color: var(--ink-l); user-select: text; -webkit-user-select: text; }
+  .portrait-chat::before { content: ''; position: absolute; inset: 7px; border: 1px solid var(--gold-l); pointer-events: none; }
+  .portrait-chat button { border: 0; background: none; cursor: pointer; white-space: nowrap; color: inherit; font: 500 12px/16px var(--sans); letter-spacing: .08em; text-transform: uppercase; }
+  .portrait-chat button:disabled { opacity: .5; cursor: wait; }
+  .portrait-chat button:focus-visible { outline: 2px solid var(--forest-l); outline-offset: 2px; }
+  .portrait-chat input:focus, .portrait-chat input:focus-visible { outline: none; border-bottom: 2px solid var(--forest-l); }
+  .portrait-chat header { position: relative; display: flex; flex-direction: column; align-items: center; padding: 30px 32px 8px; text-align: center; }
+  .chat-title { margin: 0 0 12px; font: 400 28px/34px var(--serif); color: var(--ink-l); }
+  .chat-close { position: absolute; top: 18px; right: 22px; min-height: 36px; padding: 0 4px; color: var(--forest-l) !important; text-decoration: underline; text-decoration-color: var(--gold-l); text-underline-offset: 4px; }
+  .chat-log { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 64px; max-height: 340px; overflow: auto; padding: 0 32px; }
+  .chat-log :global(.chat-message) { margin: 0; padding: 14px 0; border-bottom: 1px solid var(--rule-l); font: 400 16px/26px var(--sans); color: var(--muted-l); white-space: pre-wrap; }
+  .chat-log :global(.chat-message:last-child) { border-bottom: 0; }
+  .chat-log :global(.chat-user)::before { content: "You"; display: block; margin-bottom: 2px; font: 500 12px/16px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted-l); }
+  .chat-log :global(.chat-assistant) { font: 400 20px/30px var(--serif); color: var(--ink-l); }
+  .portrait-chat form { position: relative; display: flex; align-items: flex-end; gap: 16px; padding: 12px 32px 6px; }
+  /* The question is written on a ruled line, like a page in a notebook. */
+  .portrait-chat input { flex: 1; min-width: 0; height: 44px; border: 0; border-bottom: 1px solid var(--muted-l); border-radius: 0; padding: 0 2px; outline: none; font: 400 20px/1 var(--serif); background: transparent; color: var(--ink-l); }
+  .portrait-chat input::placeholder { color: var(--muted-l); opacity: .8; }
+  .chat-mic { min-height: 44px; padding: 0 2px; color: var(--forest-l) !important; text-decoration: underline; text-decoration-color: var(--gold-l); text-underline-offset: 4px; touch-action: none; user-select: none; -webkit-user-select: none; }
+  /* Red is the one spark: the microphone while it listens. */
+  .chat-mic[aria-pressed="true"] { color: #B23A2B !important; text-decoration-color: #B23A2B; }
+  .chat-ask { min-height: 40px; padding: 0 20px; border-radius: 2px; background: var(--forest-l) !important; color: #FFFFFF !important; }
+  .chat-ask:hover { background: #1B2E1E !important; }
+  .chat-privacy { position: relative; margin: 0; padding: 6px 32px 0; color: var(--muted-l); font: 400 14px/22px var(--sans); }
+  .portrait-chat footer { position: relative; display: flex; align-items: center; justify-content: space-between; min-height: 30px; padding: 4px 32px 22px; color: var(--muted-l); font: 500 12px/16px var(--sans); letter-spacing: .08em; text-transform: uppercase; }
+  .portrait-chat footer span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .portrait-chat footer button { color: var(--forest-l) !important; text-decoration: underline; text-decoration-color: var(--gold-l); text-underline-offset: 4px; }
+  @media (max-width: 759px) {
+    .scene-caption { left: 50%; transform: translateX(-50%); bottom: 20px; width: max-content; max-width: calc(100% - 32px); padding: 22px 24px 14px; }
+    .scene[data-state] .scene-caption { transform: translateX(-50%); }
+    .scene-name { font-size: 24px; line-height: 30px; }
+    .leave { left: 12px; top: 14px; }
+    .portrait-chat { left: 8px; right: 8px; top: auto; bottom: 8px; transform: none; width: auto; max-height: 52%; }
+    .portrait-chat header { padding: 22px 24px 4px; }
+    .portrait-chat header .orn { display: none; }
+    .chat-title { font-size: 24px; margin-bottom: 4px; }
+    .chat-close { top: 16px; right: 18px; }
+    .chat-log, .portrait-chat form { padding-left: 24px; padding-right: 24px; }
+    .portrait-chat footer { padding: 2px 24px 16px; }
+    .chat-privacy { padding: 4px 24px 0; }
+    .chat-log { max-height: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fisher, .scene-close, .scene-canvas, .scene-caption { transition: none; }
+  }
+</style>
+
+<script>
+  import { initScene } from '../scripts/scene/scene';
+  const root = document.querySelector<HTMLElement>('[data-scene]');
+  if (root) initScene(root);
+</script>

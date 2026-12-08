@@ -12,7 +12,7 @@
   margin: 0;
   max-width: 38rem;
   text-align: center;
-  color: #6d6d6d;
+  color: var(--ink-muted);
   font-size: 0.98rem;
   line-height: 1.5;
 }
@@ -39,17 +39,15 @@
   flex-direction: column;
   gap: 0.8rem;
   padding: 1.15rem 1.1rem 1rem;
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  border-radius: 22px;
-  background: #fff;
-  box-shadow:
-    0 1px 1px rgba(0, 0, 0, 0.03),
-    0 16px 40px rgba(0, 0, 0, 0.07);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--surface-raised);
+  
 }
 
 .core-kicker {
   margin: 0;
-  color: #111;
+  color: var(--ink);
   font-size: 0.95rem;
   font-weight: 560;
   line-height: 1.4;
@@ -59,8 +57,8 @@
   max-height: 15.5rem;
   overflow: auto;
   padding: 0.85rem 0.9rem;
-  border-radius: 14px;
-  background: #f6f6f6;
+  border-radius: 2px;
+  background: var(--surface-paper);
 }
 
 .core-scroll pre,
@@ -69,7 +67,7 @@
   white-space: pre-wrap;
   word-break: break-word;
   color: #3a3a3a;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--sans);
   font-size: 0.75rem;
   line-height: 1.55;
 }
@@ -85,7 +83,7 @@
 .gathered-count,
 .model-tip,
 .fine-print {
-  color: #8a8a8a;
+  color: var(--ink-muted);
   font-size: 0.82rem;
   line-height: 1.5;
 }
@@ -98,7 +96,7 @@
 }
 
 .fine-print a {
-  color: #444;
+  color: var(--ink-muted);
 }
 
 .copy-btn,
@@ -106,7 +104,7 @@
 .dialog-close,
 .cmd button {
   border: 0;
-  border-radius: 999px;
+  border-radius: 2px;
   cursor: pointer;
   font: inherit;
   font-size: 0.84rem;
@@ -115,16 +113,16 @@
 
 .copy-btn,
 .gather.is-on {
-  background: #111;
-  color: #fff;
+  background: var(--forest);
+  color: var(--surface-raised);
   padding: 0.55rem 0.95rem;
 }
 
 .gather,
 .dialog-close,
 .cmd button {
-  background: #f2f2f2;
-  color: #111;
+  background: var(--surface-paper);
+  color: var(--ink);
   padding: 0.5rem 0.85rem;
 }
 
@@ -144,7 +142,7 @@
 .dialog-close:focus-visible,
 .cmd button:focus-visible,
 .node:focus-visible {
-  outline: 2px solid #111;
+  outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
 
@@ -176,7 +174,7 @@
   place-items: center;
   width: 4.6rem;
   height: 4.6rem;
-  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.12));
+  filter: drop-shadow(0 10px 16px var(--rule));
 }
 
 .logo svg,
@@ -215,7 +213,7 @@
 }
 
 .node-title {
-  color: #1c1c1c;
+  color: var(--ink);
   font-size: 0.82rem;
   font-weight: 560;
 }
@@ -227,7 +225,7 @@
 }
 
 .node.is-gathered .logo {
-  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.12));
+  filter: drop-shadow(0 10px 16px var(--rule));
 }
 
 .node.is-gathered::after {
@@ -237,9 +235,9 @@
   right: 1.15rem;
   width: 0.55rem;
   height: 0.55rem;
-  border: 2px solid #fff;
-  border-radius: 99px;
-  background: #111;
+  border: 2px solid var(--surface-raised);
+  border-radius: 2px;
+  background: var(--forest);
 }
 
 @media (min-width: 861px) and (prefers-reduced-motion: no-preference) {
@@ -286,10 +284,10 @@
   margin: auto;
   padding: 0;
   border: 0;
-  border-radius: 22px;
-  background: #fff;
-  color: #1c1c1c;
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.18);
+  border-radius: 2px;
+  background: var(--surface-raised);
+  color: var(--ink);
+  
 }
 
 .source-dialog::backdrop {
@@ -342,14 +340,14 @@
 
 .dialog-close {
   margin: -0.4rem -0.4rem 0 0;
-  box-shadow: 0 0 0 4px #fff;
+  
 }
 
 .panel h2 {
   margin: 0;
   padding-right: 4.5rem;
   line-height: 1.15;
-  color: #111;
+  color: var(--ink);
   font-size: 1.55rem;
   font-weight: 650;
   letter-spacing: -0.03em;
@@ -357,13 +355,13 @@
 
 .panel .panel-kicker {
   margin: 0.35rem 0 0;
-  color: #8a8a8a;
+  color: var(--ink-muted);
   font-size: 0.84rem;
 }
 
 .panel p,
 .panel li {
-  color: #333;
+  color: var(--ink-muted);
   line-height: 1.6;
   font-size: 0.95rem;
 }
@@ -373,9 +371,9 @@
 }
 
 .panel a {
-  color: #111;
+  color: var(--ink);
   text-decoration: underline;
-  text-decoration-color: rgba(0, 0, 0, 0.28);
+  text-decoration-color: var(--rule);
   text-underline-offset: 0.18em;
 }
 
@@ -385,10 +383,10 @@
 
 .panel code {
   padding: 0.08em 0.35em;
-  border-radius: 6px;
-  background: #f2f2f2;
-  color: #1c1c1c;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  border-radius: 2px;
+  background: var(--surface-paper);
+  color: var(--ink);
+  font-family: var(--sans);
   font-size: 0.86em;
   overflow-wrap: anywhere;
 }
@@ -419,7 +417,7 @@
   position: absolute;
   left: 0;
   top: 0;
-  color: #9a9a9a;
+  color: var(--ink-muted);
   font-size: 0.85rem;
   line-height: 1.6rem;
   font-variant-numeric: tabular-nums;
@@ -432,19 +430,19 @@
   width: 100%;
   margin: 0.6rem 0 0.1rem;
   padding: 0.5rem 0.5rem 0.5rem 0.85rem;
-  border-radius: 12px;
-  background: #f4f4f4;
+  border-radius: 2px;
+  background: var(--surface-paper);
 }
 
 .cmd button {
   flex: none;
-  background: #fff;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+  background: var(--surface-raised);
+  
   padding: 0.4rem 0.8rem;
 }
 
 .cmd button:hover {
-  background: #fafafa;
+  background: var(--surface-paper);
 }
 
 .cmd pre {
@@ -454,18 +452,18 @@
   padding: 0.3rem 0;
   white-space: pre-wrap;
   overflow-wrap: break-word;
-  color: #1c1c1c;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--ink);
+  font-family: var(--sans);
   font-size: 0.78rem;
   line-height: 1.45;
 }
 
 .prompt-block {
   margin-top: 0.8rem;
-  border: 1px solid rgba(0, 0, 0, 0.04);
+  border: 1px solid var(--rule);
   padding: 0.85rem 0.85rem;
-  border-radius: 14px;
-  background: #f6f6f6;
+  border-radius: 2px;
+  background: var(--surface-paper);
   max-height: 16rem;
   overflow: auto;
 }
@@ -486,13 +484,13 @@
 
 .fallback {
   margin-top: 1rem;
-  border-top: 1px solid #eee;
+  border-top: 1px solid var(--surface-paper);
   padding-top: 0.85rem;
 }
 
 .fallback summary {
   cursor: pointer;
-  color: #444;
+  color: var(--ink-muted);
   font-size: 0.88rem;
 }
 
@@ -502,7 +500,7 @@
 
 .panel ol.steps + p {
   margin-top: 1.1rem;
-  color: #666;
+  color: var(--ink-muted);
   font-size: 0.9rem;
 }
 
@@ -559,7 +557,7 @@
   z-index: 80;
   transform: translateY(-160%);
   background: #f4f4f5;
-  color: #000;
+  color: var(--ink);
   padding: 0.45rem 0.7rem;
   font-size: 0.75rem;
   letter-spacing: 0.08em;

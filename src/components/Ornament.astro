@@ -1,0 +1,8 @@
+---
+// The tie medallion as a printer's ornament: diamond, ring, diamond, in gold.
+interface Props { class?: string }
+const { class: className = '' } = Astro.props;
+---
+<div class:list={['ornament', className]} aria-hidden="true">
+  <svg viewBox="0 0 52 12"><path d="M6 0 12 6 6 12 0 6Z M46 0 52 6 46 12 40 6Z M26 1a5 5 0 1 1 0 10a5 5 0 1 1 0-10Zm0 2.2a2.8 2.8 0 1 0 0 5.6a2.8 2.8 0 1 0 0-5.6Z" fill-rule="evenodd"/></svg>
+</div>

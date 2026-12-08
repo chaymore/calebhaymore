@@ -1,0 +1,161 @@
+/*
+ * Caleb Haymore design system: a well-bound book in a forest library.
+ * Tokens come from the design system's tokens.json. Forest and paper grounds, gold as a
+ * fine line, red as a single spark. Cochin for headings, Helvetica for text.
+ * Cormorant Garamond (loaded in Layout.astro) stands in for Cochin off Apple devices.
+ */
+:root {
+  --surface: #FFFFFF;
+  --surface-paper: #F6F3EA;
+  --surface-raised: #FFFFFF;
+  --forest: #2C4A30;
+  --forest-deep: #1B2E1E;
+  --forest-soft: #E3EADF;
+  --ink: #162418;
+  --ink-muted: #56624F;
+  --on-forest: #FFFFFF;
+  --gold: #D9A62E;
+  --gold-text: #8A6412;
+  --on-gold: #162418;
+  --red: #B23A2B;
+  --on-red: #FFFFFF;
+  --link: #2C4A30;
+  --rule: #D6D9CF;
+  --border-control: #56624F;
+  --focus-ring: #2C4A30;
+
+  --serif: Cochin, "Cormorant Garamond", Georgia, serif;
+  --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --engraved: "Academy Engraved LET", Cochin, "Cormorant Garamond", Georgia, serif;
+
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px;
+  --space-8: 32px; --space-12: 48px; --space-16: 64px; --space-24: 96px;
+  --radius-none: 0px; --radius-sm: 2px; --radius-pill: 999px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.force-light) {
+    --surface: #17251A;
+    --surface-paper: #1B2C1E;
+    --surface-raised: #213424;
+    --forest: #3E6343;
+    --forest-deep: #0F1A11;
+    --forest-soft: #2A3F2D;
+    --ink: #F3F1EA;
+    --ink-muted: #AEB8A6;
+    --gold: #E2B54A;
+    --gold-text: #E2B54A;
+    --red: #E8806F;
+    --on-red: #162418;
+    --link: #8DB58F;
+    --rule: #34483A;
+    --border-control: #AEB8A6;
+    --focus-ring: #E2B54A;
+  }
+}
+
+/* ---------- The book pages: About, Writing, Research, Competitions, Contact, 404 ---------- */
+body.book {
+  margin: 0;
+  background: var(--surface-paper);
+  color: var(--ink);
+  font: 400 16px/26px var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+.book ::selection { background: var(--forest-soft); color: var(--ink); }
+.book a { color: var(--link); text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.book a:hover { text-decoration-thickness: 2px; }
+.book :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+.label {
+  font: 500 12px/16px var(--sans);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.eyebrow { color: var(--gold-text); }
+
+/* Running head: the name on the left like a book's spine title, chapters on the right. */
+.book-head { max-width: 1120px; margin: 0 auto; padding: var(--space-6) var(--space-8) 0; }
+.book-head-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-6); padding-bottom: var(--space-4); border-bottom: 1px solid var(--rule); }
+.book-head .book-name { font: 400 21px/28px var(--serif); color: var(--ink); text-decoration: none; }
+.book-chapters { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2) var(--space-6); margin: 0; padding: 0; list-style: none; }
+.book-chapters a { color: var(--ink-muted); text-decoration: none; padding: var(--space-2) 0; }
+.book-chapters a:hover { color: var(--ink); }
+.book-chapters a[aria-current="page"] { color: var(--forest); text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 6px; }
+.book-menu-toggle { display: none; }
+@media (max-width: 760px) {
+  .book-head { padding: var(--space-4) var(--space-4) 0; }
+  .book-menu-toggle { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--forest); cursor: pointer; text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 4px; }
+  .book-chapters { display: none; }
+  .book-head[data-open] .book-chapters { display: flex; flex-direction: column; align-items: flex-start; gap: 0; padding: var(--space-2) 0 var(--space-4); border-bottom: 1px solid var(--rule); }
+  .book-head[data-open] .book-chapters a { display: block; padding: var(--space-3) 0; }
+  .book-head-row { align-items: center; }
+}
+
+/* A chapter: a reading column with wide margins. */
+.chapter { max-width: 1120px; margin: 0 auto; padding: var(--space-16) var(--space-8) var(--space-24); }
+.chapter-head { max-width: 46rem; margin-bottom: var(--space-12); }
+.chapter-head .eyebrow { margin: 0 0 var(--space-3); }
+.chapter-title { margin: 0; font: 400 40px/46px var(--serif); color: var(--ink); }
+.chapter-lead { margin: var(--space-4) 0 0; max-width: 40rem; font: 400 21px/32px var(--serif); color: var(--ink-muted); }
+.prose { max-width: 40rem; }
+.prose p { margin: 0 0 var(--space-6); }
+.prose p.first::first-letter { float: left; margin: 6px 10px 0 0; font: 400 64px/52px var(--serif); color: var(--forest); }
+@media (max-width: 760px) {
+  .chapter { padding: var(--space-12) var(--space-4) var(--space-16); }
+  .chapter-title { font-size: 32px; line-height: 38px; }
+}
+
+/* The tie medallion as a printer's ornament: diamond, ring, diamond. */
+.ornament { display: flex; align-items: center; gap: var(--space-4); color: var(--gold); margin: var(--space-12) 0; }
+.ornament::before, .ornament::after { content: ''; flex: 1; height: 1px; background: var(--rule); }
+.ornament svg { display: block; width: 52px; height: 12px; fill: currentColor; }
+.ornament.short { max-width: 240px; }
+.ornament.center { margin-left: auto; margin-right: auto; }
+
+/* Entries: a table of contents, separated by hairlines. */
+.entries { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); max-width: 52rem; }
+.entry { display: grid; grid-template-columns: 1fr auto; gap: var(--space-2) var(--space-8); padding: var(--space-6) 0; border-bottom: 1px solid var(--rule); }
+.entry-title { margin: 0; font: 400 21px/28px var(--serif); color: var(--ink); }
+.entry-title a { color: inherit; }
+.entry-meta { color: var(--ink-muted); text-align: right; white-space: nowrap; }
+.entry-meta .honor { color: var(--gold-text); display: block; }
+.entry-body { grid-column: 1 / -1; margin: 0; max-width: 40rem; color: var(--ink-muted); }
+@media (max-width: 760px) { .entry { grid-template-columns: 1fr; } .entry-meta { text-align: left; } }
+
+/* A paper plate with a gold hairline frame inside, like a bookplate. */
+.bookplate { position: relative; padding: var(--space-8); background: var(--surface-raised); }
+.bookplate::before { content: ''; position: absolute; inset: 6px; border: 1px solid var(--gold); pointer-events: none; }
+
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 var(--space-6); border: 0; border-radius: var(--radius-sm); background: var(--forest); color: var(--on-forest) !important; text-decoration: none !important; cursor: pointer; }
+.button:hover { background: var(--forest-deep); }
+
+/* Colophon. */
+.colophon { background: var(--forest-deep); color: var(--on-forest); }
+.colophon-inner { max-width: 1120px; margin: 0 auto; padding: var(--space-12) var(--space-8); display: grid; grid-template-columns: 1fr auto; gap: var(--space-6); align-items: end; }
+.colophon .colophon-name { margin: 0; font: 400 28px/34px var(--serif); }
+.colophon .ornament { margin: 0 0 var(--space-6); color: var(--gold); }
+.colophon .ornament::before, .colophon .ornament::after { background: rgba(255, 255, 255, .18); }
+.colophon a, .colophon button { color: var(--on-forest); text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 4px; }
+.colophon button { padding: 0; border: 0; background: none; cursor: pointer; font: inherit; letter-spacing: inherit; text-transform: inherit; }
+.colophon-links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+.colophon-meta { color: #AEB8A6; text-align: right; }
+.colophon :focus-visible { outline: 2px solid #E2B54A; outline-offset: 2px; }
+@media (max-width: 760px) { .colophon-inner { grid-template-columns: 1fr; padding: var(--space-12) var(--space-4); } .colophon-meta { text-align: left; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise { animation: rise .7s ease both; animation-delay: var(--d, 0s); }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+}
+
+/* A paper ribbon tag: a point on the left, a swallowtail notch on the right. */
+.ribbon-tag {
+  display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px;
+  padding: 0 var(--space-6) 0 var(--space-6);
+  background: var(--surface-paper); color: var(--forest);
+  clip-path: polygon(14px 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 14px 100%, 0 50%);
+  font: 500 12px/16px var(--sans); letter-spacing: .08em; text-transform: uppercase;
+  text-decoration: none; border: 0; cursor: pointer;
+}
+.ribbon-tag:hover { background: #FFFFFF; }
+.ribbon-tag:focus-visible { outline: 2px solid #E2B54A; outline-offset: 3px; }
