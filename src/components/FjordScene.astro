@@ -36,12 +36,8 @@ const v = '?v=fjord-1';
     <canvas class="scene-canvas" data-canvas aria-hidden="true"></canvas>
     <img class="fisher fisher-back" src={`/scene/fisher-back.webp${v}`} alt="" style={box(scene.fisher, P)} draggable="false" />
     <img class="fisher fisher-turn" src={`/scene/fisher-turn.webp${v}`} alt="" style={box(scene.fisher, P)} draggable="false" />
-    <button type="button" class="spot spot-house" data-spot="house" style={box(houseArea, P)} aria-label="Step inside the house: Caleb's room">
-      <span class="spot-label">Step inside</span>
-    </button>
-    <button type="button" class="spot spot-fisher" data-spot="fisher" style={box(fisherArea, P)} aria-label="Talk to the fisherman: it is Caleb">
-      <span class="spot-label">Say hello</span>
-    </button>
+    <button type="button" class="spot spot-house" data-spot="house" style={box(houseArea, P)} aria-label="Step inside the house: Caleb's room"></button>
+    <button type="button" class="spot spot-fisher" data-spot="fisher" style={box(fisherArea, P)} aria-label="Talk to the fisherman: it is Caleb"></button>
   </div>
 
   <div class="scene-close" data-close hidden aria-hidden="true">
@@ -58,9 +54,9 @@ const v = '?v=fjord-1';
   </div>
 
   <aside class="portrait-chat" data-chat-panel aria-label="Ask Caleb" hidden>
-    <header><p class="chat-eyebrow">By the water</p><h2 class="chat-title">Ask Caleb</h2><svg class="orn" viewBox="0 0 52 12" aria-hidden="true"><path d="M6 0 12 6 6 12 0 6Z M46 0 52 6 46 12 40 6Z M26 1a5 5 0 1 1 0 10a5 5 0 1 1 0-10Zm0 2.2a2.8 2.8 0 1 0 0 5.6a2.8 2.8 0 1 0 0-5.6Z" fill-rule="evenodd"/></svg><button type="button" class="chat-close" data-chat-close aria-label="Close questions and walk back">Close</button></header>
+    <header><h2 class="chat-title">Ask Caleb</h2><svg class="orn" viewBox="0 0 52 12" aria-hidden="true"><path d="M6 0 12 6 6 12 0 6Z M46 0 52 6 46 12 40 6Z M26 1a5 5 0 1 1 0 10a5 5 0 1 1 0-10Zm0 2.2a2.8 2.8 0 1 0 0 5.6a2.8 2.8 0 1 0 0-5.6Z" fill-rule="evenodd"/></svg><button type="button" class="chat-close" data-chat-close aria-label="Close questions and walk back">Close</button></header>
     <div class="chat-log" data-chat-log role="log" aria-live="polite">
-      <p class="chat-message chat-assistant">Hey. Ask me about my work, interests, family, or favorite books. Questions are saved so I can make my answers better.</p>
+      <p class="chat-message chat-assistant">Hey.</p>
     </div>
     <form data-chat-form>
       <label class="sr-only" for="portrait-question">Question for Caleb</label>
@@ -68,6 +64,7 @@ const v = '?v=fjord-1';
       <button type="button" class="chat-mic" data-chat-mic aria-pressed="false" aria-label="Speak a question" title="Tap to talk, or hold to talk">mic</button>
       <button type="submit" class="chat-ask" data-chat-submit>Ask</button>
     </form>
+    <p class="chat-privacy">Questions are saved.</p>
     <footer><span data-chat-note role="status"></span><button type="button" data-chat-replay hidden>speak</button></footer>
   </aside>
   <button type="button" class="sr-only" data-chat-toggle aria-expanded="false" tabindex="-1" aria-hidden="true">Ask Caleb</button>
@@ -75,9 +72,8 @@ const v = '?v=fjord-1';
   <div class="scene-veil" data-veil aria-hidden="true"></div>
   <p class="scene-caption">
     <svg class="orn" viewBox="0 0 52 12" aria-hidden="true"><path d="M6 0 12 6 6 12 0 6Z M46 0 52 6 46 12 40 6Z M26 1a5 5 0 1 1 0 10a5 5 0 1 1 0-10Zm0 2.2a2.8 2.8 0 1 0 0 5.6a2.8 2.8 0 1 0 0-5.6Z" fill-rule="evenodd"/></svg><span class="scene-name">Caleb Haymore</span>
-    <span class="scene-hint" aria-hidden="true"><span class="hint-touch">Drag to look around. Tap the cabin or the fisherman.</span><span class="hint-mouse">Visit the cabin, or say hello to the fisherman.</span></span>
   </p>
-  <noscript><style>.spot,.scene-hint{display:none}</style></noscript>
+  <noscript><style>.spot{display:none}</style></noscript>
 </section>
 
 <style>
@@ -101,17 +97,10 @@ const v = '?v=fjord-1';
   .scene[data-state="turning"] .fisher-back, .scene[data-state="talk"] .fisher-back { opacity: 0; }
   .orn { display: block; width: 52px; height: 12px; fill: var(--gold-l); }
 
-  /* Hotspots: no frame, just a ribbon tag that hangs above the cabin or the fisherman. */
+  /* Hotspots: invisible. Visitors find them by exploring. */
   .spot { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .spot:focus-visible { outline: 4px solid #E2B54A; outline-offset: 6px; }
-  /* Labels live in painting pixels, so sizes are about twice what shows on screen. */
-  .spot-label { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, -18px); white-space: nowrap; padding: 10px 48px 12px; background: var(--paper); color: var(--forest-l); font: 400 34px/1.1 var(--serif); clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 50%, 100% 100%, 0 100%, 18px 50%); opacity: 0; transition: opacity .35s ease, transform .35s ease; pointer-events: none; }
-  .spot-label::after { content: ''; position: absolute; left: 50%; top: 100%; width: 2px; height: 18px; margin-left: -1px; background: var(--gold-l); }
-  .spot:hover .spot-label, .spot:focus-visible .spot-label { opacity: 1; transform: translate(-50%, -24px); }
-  @media (hover: none) { .scene[data-ready="true"]:not([data-state]) .spot-label { opacity: 1; animation: settle 1.2s 1.2s both; } }
   .scene[data-state] .spot { pointer-events: none; }
-  .scene[data-state] .spot-label { opacity: 0 !important; }
-  @keyframes settle { from { opacity: 0; } }
 
   .scene-close { position: absolute; inset: 0; z-index: 2; opacity: 0; transition: opacity .8s ease; pointer-events: none; overflow: hidden; background: #1B2E1E; }
   .scene[data-state="talk"] .scene-close { opacity: 1; pointer-events: auto; }
@@ -130,9 +119,6 @@ const v = '?v=fjord-1';
   .scene-caption::before { content: ''; position: absolute; inset: 6px; border: 1px solid var(--gold-l); border-radius: 50% 50% 0 0 / 39px 39px 0 0; }
   .scene[data-state] .scene-caption { opacity: 0; }
   .scene-name { font: 400 28px/34px var(--serif); }
-  .scene-hint { max-width: 26ch; color: var(--muted-l); font: 500 12px/16px var(--sans); letter-spacing: .08em; text-transform: uppercase; }
-  .hint-mouse { display: none; }
-  @media (hover: hover) and (pointer: fine) { .hint-mouse { display: inline; } .hint-touch { display: none; } }
 
   /* Ask Caleb: a letter on paper with a gold frame, written by the water. */
   [hidden] { display: none !important; }
@@ -143,7 +129,6 @@ const v = '?v=fjord-1';
   .portrait-chat button:focus-visible { outline: 2px solid var(--forest-l); outline-offset: 2px; }
   .portrait-chat input:focus, .portrait-chat input:focus-visible { outline: none; border-bottom: 2px solid var(--forest-l); }
   .portrait-chat header { position: relative; display: flex; flex-direction: column; align-items: center; padding: 30px 32px 8px; text-align: center; }
-  .chat-eyebrow { margin: 0 0 4px; color: var(--gold-text-l); font: 500 12px/16px var(--sans); letter-spacing: .08em; text-transform: uppercase; }
   .chat-title { margin: 0 0 12px; font: 400 28px/34px var(--serif); color: var(--ink-l); }
   .chat-close { position: absolute; top: 18px; right: 22px; min-height: 36px; padding: 0 4px; color: var(--forest-l) !important; text-decoration: underline; text-decoration-color: var(--gold-l); text-underline-offset: 4px; }
   .chat-log { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 64px; max-height: 340px; overflow: auto; padding: 0 32px; }
@@ -160,6 +145,7 @@ const v = '?v=fjord-1';
   .chat-mic[aria-pressed="true"] { color: #B23A2B !important; text-decoration-color: #B23A2B; }
   .chat-ask { min-height: 40px; padding: 0 20px; border-radius: 2px; background: var(--forest-l) !important; color: #FFFFFF !important; }
   .chat-ask:hover { background: #1B2E1E !important; }
+  .chat-privacy { position: relative; margin: 0; padding: 6px 32px 0; color: var(--muted-l); font: 400 14px/22px var(--sans); }
   .portrait-chat footer { position: relative; display: flex; align-items: center; justify-content: space-between; min-height: 30px; padding: 4px 32px 22px; color: var(--muted-l); font: 500 12px/16px var(--sans); letter-spacing: .08em; text-transform: uppercase; }
   .portrait-chat footer span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .portrait-chat footer button { color: var(--forest-l) !important; text-decoration: underline; text-decoration-color: var(--gold-l); text-underline-offset: 4px; }
@@ -170,15 +156,16 @@ const v = '?v=fjord-1';
     .leave { left: 12px; top: 14px; }
     .portrait-chat { left: 8px; right: 8px; top: auto; bottom: 8px; transform: none; width: auto; max-height: 52%; }
     .portrait-chat header { padding: 22px 24px 4px; }
-    .chat-eyebrow, .portrait-chat header .orn { display: none; }
+    .portrait-chat header .orn { display: none; }
     .chat-title { font-size: 24px; margin-bottom: 4px; }
     .chat-close { top: 16px; right: 18px; }
     .chat-log, .portrait-chat form { padding-left: 24px; padding-right: 24px; }
     .portrait-chat footer { padding: 2px 24px 16px; }
+    .chat-privacy { padding: 4px 24px 0; }
     .chat-log { max-height: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .fisher, .scene-close, .scene-canvas, .scene-caption, .spot-label { transition: none; }
+    .fisher, .scene-close, .scene-canvas, .scene-caption { transition: none; }
   }
 </style>
 
