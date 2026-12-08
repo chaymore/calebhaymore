@@ -197,7 +197,7 @@ export function initScene(root: HTMLElement) {
     fisherman.setActive(true);
     if (toggle.disabled) offline.hidden = false;
     else if (panel.hidden) toggle.click();
-    leave.focus({ preventScroll: true });
+    if (!instant) leave.focus({ preventScroll: true });
     history.replaceState(null, '', '?talk');
   };
   const walkAway = async () => {
