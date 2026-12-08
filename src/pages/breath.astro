@@ -27,6 +27,8 @@ const description = 'A short breathing exercise. Tap once on each out-breath, an
         <p class="br-lede">
           Sit comfortably and breathe at your own pace. Each time you breathe out, tap the screen once.
           On every fifth breath, tap with two fingers. Then begin again at one.
+          The tapping is easy. The work is to keep the count while your mind drifts, so the guides fade as the day does.
+          By night, only you hold the count.
         </p>
 
         <ol class="br-steps">
@@ -74,8 +76,8 @@ const description = 'A short breathing exercise. Tap once on each out-breath, an
         <h2 id="br-end-line">—</h2>
         <dl class="br-stats">
           <div><dt class="br-mono">Sets of five</dt><dd id="br-s-sets">0</dd></div>
-          <div><dt class="br-mono">Breaths</dt><dd id="br-s-breaths">0</dd></div>
           <div><dt class="br-mono">Accuracy</dt><dd id="br-s-accuracy">—</dd></div>
+          <div><dt class="br-mono">Without guides</dt><dd id="br-s-unguided">—</dd></div>
           <div><dt class="br-mono">Breaths / min</dt><dd id="br-s-pace">—</dd></div>
           <div><dt class="br-mono">Longest run</dt><dd id="br-s-run">0</dd></div>
         </dl>
@@ -373,6 +375,9 @@ const description = 'A short breathing exercise. Tap once on each out-breath, an
   .br-ticks i:last-child { width: 22px; height: 3px; border-top: 1px solid rgba(246, 245, 239, 0.32); background: none; border-bottom: 1px solid rgba(246, 245, 239, 0.32); box-sizing: border-box; }
   .br-ticks i.on { background: rgba(255, 236, 205, 0.95); box-shadow: 0 0 10px rgba(255, 214, 150, 0.6); }
   .br-ticks i:last-child.on { background: none; border-color: rgba(255, 236, 205, 0.95); }
+
+  /* After the first stage the count marks go away. */
+  #breath:not([data-cue='0']) .br-ticks { opacity: 0; transition: opacity 2s ease; }
 
   /* On the bright plates, ink reads better than light. */
   #breath[data-tone='light'] .br-note {
