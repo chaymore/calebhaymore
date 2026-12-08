@@ -1,0 +1,443 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const description = 'A short breathing exercise. Tap once on each out-breath, and with two fingers on every fifth.';
+---
+
+<Layout minimal bodyClass="breath-body" title="Breath — Caleb Haymore" description={description}>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Geist+Mono:wght@300;400&display=swap" rel="stylesheet" />
+  <link rel="preload" as="image" href="/breath/img/fog-sm.webp" />
+
+  <div id="breath" data-screen="intro" data-tone="light">
+    <canvas id="breath-canvas" aria-hidden="true"></canvas>
+    <div class="br-poster" aria-hidden="true"></div>
+
+    <!-- Intro -->
+    <section class="br-intro" aria-labelledby="br-title">
+      <header class="br-top">
+        <a class="br-mono br-home" href="/">Caleb Haymore</a>
+        <button class="br-mono br-link" type="button" data-sound aria-pressed="true">Sound on</button>
+      </header>
+
+      <div class="br-intro-body">
+        <p class="br-mono br-eyebrow">An exercise in attention</p>
+        <h1 id="br-title">Breath</h1>
+        <p class="br-lede">
+          Sit comfortably and breathe at your own pace. Each time you breathe out, tap the screen once.
+          On every fifth breath, tap with two fingers. Then begin again at one.
+        </p>
+
+        <ol class="br-steps">
+          <li><span class="br-mono">1 — 4</span><span>Breathe out. Tap with one finger.</span></li>
+          <li><span class="br-mono">5</span><span>Breathe out. Tap with two fingers.</span></li>
+          <li class="br-keys"><span class="br-mono">Keys</span><span>Space on 1–4. Enter on 5. A two-finger trackpad click also counts as two.</span></li>
+        </ol>
+
+        <div class="br-controls">
+          <div class="br-length" role="group" aria-label="Session length">
+            <button class="br-mono" type="button" data-minutes="3" aria-pressed="false">3 min</button>
+            <button class="br-mono" type="button" data-minutes="5" aria-pressed="true">5 min</button>
+            <button class="br-mono" type="button" data-minutes="10" aria-pressed="false">10 min</button>
+          </div>
+          <button id="br-begin" class="br-mono br-solid" type="button" disabled>
+            Begin <span aria-hidden="true">›</span>
+          </button>
+        </div>
+        <div class="br-loading">
+          <div id="br-load" class="br-bar"><i></i></div>
+          <p id="br-load-text" class="br-mono">Loading scenes</p>
+        </div>
+        <p class="br-mono br-fine">Headphones help. Nothing you do here leaves this device.</p>
+      </div>
+    </section>
+
+    <!-- Play -->
+    <section id="br-stage" class="br-stage" tabindex="-1" aria-label="Breathing exercise. Tap on each out-breath.">
+      <header class="br-top">
+        <p class="br-mono"><span id="br-place">Dawn</span></p>
+        <div class="br-hud-right">
+          <span id="br-clock" class="br-mono" aria-label="Time left">5:00</span>
+          <button class="br-mono br-link" type="button" data-sound aria-pressed="true">Sound on</button>
+          <button id="br-end-now" class="br-mono br-link" type="button">End</button>
+        </div>
+      </header>
+      <p id="br-note" class="br-note" role="status" aria-live="polite"></p>
+      <div id="br-ticks" class="br-ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    </section>
+
+    <!-- Summary -->
+    <section class="br-end" aria-labelledby="br-end-title">
+      <div class="br-end-body">
+        <p class="br-mono br-eyebrow" id="br-end-title">Session complete</p>
+        <h2 id="br-end-line">—</h2>
+        <dl class="br-stats">
+          <div><dt class="br-mono">Sets of five</dt><dd id="br-s-sets">0</dd></div>
+          <div><dt class="br-mono">Breaths</dt><dd id="br-s-breaths">0</dd></div>
+          <div><dt class="br-mono">Accuracy</dt><dd id="br-s-accuracy">—</dd></div>
+          <div><dt class="br-mono">Breaths / min</dt><dd id="br-s-pace">—</dd></div>
+          <div><dt class="br-mono">Longest run</dt><dd id="br-s-run">0</dd></div>
+        </dl>
+        <div class="br-controls">
+          <button id="br-again" class="br-mono br-solid" type="button">Again <span aria-hidden="true">›</span></button>
+          <a class="br-mono br-link" href="/">Home ↗</a>
+        </div>
+        <p id="br-history" class="br-mono br-fine"></p>
+      </div>
+    </section>
+
+    <noscript><p class="br-noscript">This exercise needs JavaScript.</p></noscript>
+  </div>
+
+  <script>
+    import '../scripts/breath/game';
+  </script>
+</Layout>
+
+<style is:global>
+  body.breath-body {
+    margin: 0;
+    background: #000;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+</style>
+
+<style>
+  #breath {
+    --sand: #f6f5ef;
+    --ink: #0c0c0b;
+    --gray: #afafaf;
+    --sans: 'ABC Diatype', 'Geist', 'Helvetica Neue', Arial, sans-serif;
+    --mono: 'ABC Diatype Mono', 'Geist Mono', ui-monospace, Menlo, monospace;
+    --gutter: max(6vw, 20px);
+    position: fixed;
+    inset: 0;
+    color: var(--sand);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  @media (min-width: 900px) {
+    #breath { --gutter: 2.4vw; }
+  }
+
+  #breath-canvas,
+  .br-poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  /* The still plate shows until WebGL has drawn its first frame. */
+  .br-poster {
+    background: #1a1917 url('/breath/img/fog-sm.webp') center / cover no-repeat;
+    transition: opacity 1.6s ease;
+    pointer-events: none;
+  }
+  #breath[data-ready='1'] .br-poster { opacity: 0; }
+
+  .br-mono {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    line-height: 1.3;
+    margin: 0;
+  }
+
+  /* ——— shared bits ——— */
+
+  .br-top {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: max(18px, env(safe-area-inset-top)) var(--gutter) 0;
+    z-index: 2;
+  }
+  .br-home,
+  .br-link {
+    color: inherit;
+    text-decoration: none;
+    background: none;
+    border: 0;
+    padding: 6px 0;
+    cursor: pointer;
+    transition: opacity 0.3s ease;
+  }
+  .br-home:hover,
+  .br-link:hover { opacity: 0.6; }
+
+  .br-solid {
+    display: inline-flex;
+    gap: 0.6em;
+    align-items: center;
+    font-size: 0.9rem;
+    padding: 15px 22px 14px;
+    border-radius: 10px;
+    border: 0;
+    background: var(--sand);
+    color: var(--ink);
+    cursor: pointer;
+    transition: opacity 0.3s ease;
+  }
+  .br-solid:hover { opacity: 0.85; }
+  .br-solid:disabled { opacity: 0.35; cursor: default; }
+
+  .br-eyebrow { color: rgba(246, 245, 239, 0.72); margin-bottom: 0.9rem; }
+  .br-fine { color: var(--gray); font-size: 0.7rem; margin-top: 1.4rem; }
+
+  .br-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 22px;
+    align-items: center;
+    margin-top: 1.8rem;
+  }
+
+  /* ——— screens ——— */
+
+  .br-intro,
+  .br-stage,
+  .br-end {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 1.2s ease, visibility 0s linear 1.2s;
+  }
+  #breath[data-screen='intro'] .br-intro,
+  #breath[data-screen='play'] .br-stage,
+  #breath[data-screen='end'] .br-end {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 1.2s ease 0.2s, visibility 0s;
+  }
+
+  /* Intro */
+  .br-intro {
+    background:
+      linear-gradient(to top, rgba(8, 8, 7, 0.86) 0%, rgba(8, 8, 7, 0.6) 42%, rgba(8, 8, 7, 0.08) 75%, rgba(8, 8, 7, 0.25) 100%);
+  }
+  .br-intro-body {
+    position: absolute;
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: max(28px, env(safe-area-inset-bottom));
+    max-width: 40rem;
+  }
+  h1 {
+    font-weight: 400;
+    font-size: clamp(4rem, 13vw, 9.5rem);
+    line-height: 0.92;
+    letter-spacing: -0.045em;
+    margin: 0 0 1.4rem -0.04em;
+  }
+  .br-lede {
+    font-size: clamp(1.02rem, 0.4vw + 0.95rem, 1.3rem);
+    line-height: 1.38;
+    letter-spacing: -0.012em;
+    max-width: 34rem;
+    margin: 0 0 1.6rem;
+    color: rgba(246, 245, 239, 0.92);
+  }
+  .br-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid rgba(246, 245, 239, 0.28);
+  }
+  .br-steps li {
+    display: grid;
+    grid-template-columns: 5.2rem 1fr;
+    gap: 1rem;
+    align-items: baseline;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid rgba(246, 245, 239, 0.28);
+    font-size: 0.98rem;
+    letter-spacing: -0.01em;
+  }
+  .br-steps .br-mono { color: var(--gray); }
+  @media (hover: none) {
+    .br-keys { display: none !important; }
+  }
+
+  .br-length {
+    display: inline-flex;
+    border: 1px solid rgba(246, 245, 239, 0.4);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .br-length button {
+    background: none;
+    color: var(--sand);
+    border: 0;
+    padding: 14px 16px 13px;
+    cursor: pointer;
+    transition: background 0.3s ease, color 0.3s ease;
+  }
+  .br-length button + button { border-left: 1px solid rgba(246, 245, 239, 0.4); }
+  .br-length button[aria-pressed='true'] {
+    background: rgba(246, 245, 239, 0.14);
+  }
+  .br-length button[aria-pressed='false'] { color: var(--gray); }
+
+  .br-loading {
+    margin-top: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: opacity 0.6s ease;
+  }
+  #breath[data-ready='1'] .br-loading { opacity: 0; }
+  .br-loading .br-mono { color: var(--gray); font-size: 0.68rem; }
+  .br-bar {
+    --p: 0;
+    width: 120px;
+    height: 1px;
+    background: rgba(246, 245, 239, 0.2);
+  }
+  .br-bar i {
+    display: block;
+    height: 100%;
+    width: calc(var(--p) * 100%);
+    background: var(--sand);
+    transition: width 0.3s ease;
+  }
+
+  /* Play */
+  .br-stage {
+    touch-action: none;
+    cursor: pointer;
+    outline: none;
+  }
+  .br-stage .br-top {
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.22), transparent);
+    padding-bottom: 28px;
+    opacity: 0.85;
+  }
+  #breath[data-tone='light'] .br-stage .br-top {
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.32), transparent);
+  }
+  .br-hud-right {
+    display: flex;
+    gap: 22px;
+    align-items: center;
+  }
+  #br-clock { font-variant-numeric: tabular-nums; color: rgba(246, 245, 239, 0.75); }
+
+  .br-note {
+    position: absolute;
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: calc(max(28px, env(safe-area-inset-bottom)) + 64px);
+    margin: 0 auto;
+    max-width: 30rem;
+    text-align: center;
+    font-size: clamp(1.05rem, 0.5vw + 0.95rem, 1.35rem);
+    letter-spacing: -0.012em;
+    line-height: 1.35;
+    text-shadow: 0 1px 18px rgba(0, 0, 0, 0.55), 0 0 2px rgba(0, 0, 0, 0.3);
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+    pointer-events: none;
+  }
+  .br-note.show { opacity: 1; transform: none; }
+
+  .br-ticks {
+    position: absolute;
+    left: 50%;
+    bottom: max(30px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    display: flex;
+    gap: 12px;
+    pointer-events: none;
+  }
+  .br-ticks i {
+    width: 22px;
+    height: 1px;
+    background: rgba(246, 245, 239, 0.32);
+    transition: background 0.6s ease, box-shadow 0.6s ease;
+  }
+  .br-ticks i:last-child { width: 22px; height: 3px; border-top: 1px solid rgba(246, 245, 239, 0.32); background: none; border-bottom: 1px solid rgba(246, 245, 239, 0.32); box-sizing: border-box; }
+  .br-ticks i.on { background: rgba(255, 236, 205, 0.95); box-shadow: 0 0 10px rgba(255, 214, 150, 0.6); }
+  .br-ticks i:last-child.on { background: none; border-color: rgba(255, 236, 205, 0.95); }
+
+  /* On the bright plates, ink reads better than light. */
+  #breath[data-tone='light'] .br-note {
+    color: #16140f;
+    text-shadow: 0 0 22px rgba(246, 245, 239, 0.7), 0 0 3px rgba(246, 245, 239, 0.5);
+  }
+  #breath[data-tone='light'] .br-ticks i { background: rgba(22, 20, 15, 0.35); }
+  #breath[data-tone='light'] .br-ticks i:last-child { background: none; border-color: rgba(22, 20, 15, 0.35); }
+  #breath[data-tone='light'] .br-ticks i.on { background: rgba(22, 20, 15, 0.9); box-shadow: none; }
+  #breath[data-tone='light'] .br-ticks i:last-child.on { background: none; border-color: rgba(22, 20, 15, 0.9); }
+
+  /* End */
+  .br-end {
+    background: linear-gradient(to top, rgba(8, 8, 7, 0.9) 0%, rgba(8, 8, 7, 0.55) 55%, rgba(8, 8, 7, 0.15) 100%);
+  }
+  .br-end-body {
+    position: absolute;
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: max(28px, env(safe-area-inset-bottom));
+    max-width: 58rem;
+  }
+  h2 {
+    font-weight: 400;
+    font-size: clamp(1.9rem, 2.6vw + 1rem, 3.4rem);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    margin: 0 0 2rem;
+    max-width: 40rem;
+  }
+  .br-stats {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    margin: 0;
+    border-top: 1px solid rgba(246, 245, 239, 0.3);
+  }
+  .br-stats div {
+    padding: 0.8rem 1rem 0 0;
+  }
+  .br-stats dt { color: var(--gray); font-size: 0.68rem; }
+  .br-stats dd {
+    margin: 0.5rem 0 0;
+    font-size: clamp(1.6rem, 1.4vw + 1rem, 2.4rem);
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 640px) {
+    .br-stats { grid-template-columns: repeat(2, 1fr); }
+    .br-stats div { border-bottom: 1px solid rgba(246, 245, 239, 0.18); padding-bottom: 0.8rem; }
+    .br-stats div:first-child { grid-column: 1 / -1; }
+    .br-steps li { grid-template-columns: 3.6rem 1fr; }
+    .br-length button { padding: 13px 12px 12px; }
+  }
+  @media (max-height: 640px) and (max-width: 640px) {
+    h1 { font-size: 3.4rem; margin-bottom: 0.8rem; }
+    .br-lede { font-size: 0.98rem; margin-bottom: 1rem; }
+  }
+
+  .br-noscript {
+    position: absolute;
+    inset: auto var(--gutter) 40px;
+    font-family: var(--sans);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .br-note { transform: none; }
+  }
+</style>

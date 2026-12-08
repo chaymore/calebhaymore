@@ -28,13 +28,17 @@ See [`docs/portrait-qa.md`](docs/portrait-qa.md) for deployment, privacy, and ma
 
 `/calendar` lets visitors book a 15 or 30 minute Google Meet from Caleb's Google Calendar free/busy. The same Worker serves it. See [`docs/calendar-booking.md`](docs/calendar-booking.md) for the one-time Google OAuth setup.
 
+## Breath
+
+`/breath` is a breath-counting exercise: tap once on each out-breath and with two fingers on every fifth. It runs fully in the browser (Three.js, Web Audio) and stores only a session count in `localStorage`. Code is in `src/scripts/breath/`; assets and how they were made are in `public/breath/` and `scripts/breath-assets/`.
+
 ## Commands
 
 | Command | Action |
 | --- | --- |
 | `npm run dev` | Start Astro locally |
 | `npm run build` | Build the static GitHub Pages site |
-| `node --test tests/*.test.mjs` | Run portrait and booking tests |
+| `node --test tests/*.test.mjs` | Run portrait, booking, and breath tests |
 | `cd portrait-worker && npm run typecheck` | Type-check the Worker |
 | `cd portrait-worker && npm run dev` | Run the Worker with local D1 |
 
