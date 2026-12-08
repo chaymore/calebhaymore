@@ -2,82 +2,112 @@
  "groups": {
   "room": {
    "texture": "room.jpg",
-   "size": 3072,
-   "triangles": 1816
+   "size": 4096,
+   "triangles": 4036
   },
   "window": {
    "texture": "window.jpg",
-   "size": 1536,
+   "size": 2048,
    "triangles": 8736
   },
   "bookshelf": {
    "texture": "bookshelf.jpg",
-   "size": 3072,
+   "size": 4096,
    "triangles": 20004
   },
   "bookshelf__detail": {
    "texture": "bookshelf__detail.jpg",
-   "size": 3072,
+   "size": 4096,
    "triangles": 1674
   },
   "window__detail": {
    "texture": "window__detail.jpg",
-   "size": 1536,
+   "size": 2048,
    "triangles": 3042
   },
   "piano": {
    "texture": "piano.jpg",
-   "size": 1536,
+   "size": 2048,
    "triangles": 7152
   },
   "piano__detail": {
    "texture": "piano__detail.jpg",
-   "size": 3072,
+   "size": 4096,
    "triangles": 8
   },
   "nook": {
    "texture": "nook.jpg",
-   "size": 1536,
-   "triangles": 6724
+   "size": 2048,
+   "triangles": 7540
   },
   "nook__detail": {
    "texture": "nook__detail.jpg",
-   "size": 1536,
+   "size": 2048,
    "triangles": 4
   },
   "desk": {
    "texture": "desk.jpg",
-   "size": 1536,
-   "triangles": 3132
+   "size": 2048,
+   "triangles": 4100
   },
   "desk__detail": {
    "texture": "desk__detail.jpg",
-   "size": 1536,
-   "triangles": 6
+   "size": 2048,
+   "triangles": 2
+  },
+  "notebook": {
+   "texture": "notebook.jpg",
+   "size": 2048,
+   "triangles": 412
+  },
+  "notebook__detail": {
+   "texture": "notebook__detail.jpg",
+   "size": 2048,
+   "triangles": 4
+  },
+  "awards": {
+   "texture": "awards.jpg",
+   "size": 2048,
+   "triangles": 744
+  },
+  "awards__detail": {
+   "texture": "awards__detail.jpg",
+   "size": 2048,
+   "triangles": 10
+  },
+  "calendar": {
+   "texture": "calendar.jpg",
+   "size": 2048,
+   "triangles": 656
+  },
+  "calendar__detail": {
+   "texture": "calendar__detail.jpg",
+   "size": 2048,
+   "triangles": 2
   },
   "door": {
    "texture": "door.jpg",
-   "size": 1536,
-   "triangles": 2040
+   "size": 2048,
+   "triangles": 1732
   },
   "mirror": {
    "texture": "mirror.jpg",
-   "size": 1536,
+   "size": 2048,
    "triangles": 6132
   },
   "rack": {
    "texture": "rack.jpg",
-   "size": 1536,
+   "size": 2048,
    "triangles": 116060
   },
   "rack__detail": {
    "texture": "rack__detail.jpg",
-   "size": 1536,
+   "size": 2048,
    "triangles": 8
   },
   "room__detail": {
    "texture": "room__detail.jpg",
-   "size": 1536,
+   "size": 2048,
    "triangles": 2
   }
  },

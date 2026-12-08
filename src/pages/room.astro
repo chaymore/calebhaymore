@@ -166,7 +166,8 @@ const hotspots: Hotspot[] = [
   .room-top > * { pointer-events: auto; }
   .room button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
   .room :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-  .room-panel { position: absolute; top: 16px; right: 16px; bottom: 16px; width: min(440px, calc(100% - 32px)); padding: 64px 40px 40px; background: var(--surface-paper); color: var(--ink); overflow-y: auto; z-index: 4; }
+  /* the paper is a hair short of opaque: a large opaque panel makes Chromium skip drawing the room above it */
+  .room-panel { position: absolute; top: 16px; right: 16px; bottom: 16px; width: min(440px, calc(100% - 32px)); padding: 64px 40px 40px; background: rgb(246 243 234 / .985); color: var(--ink); overflow-y: auto; z-index: 4; }
   .room-panel::before { content: ''; position: absolute; inset: 8px; border: 1px solid var(--gold); pointer-events: none; }
   .room-panel h2 { margin: 0 0 16px; font: 400 28px/34px var(--serif); color: var(--ink); }
   .room-panel .eyebrow { margin: 0 0 8px; font: 500 12px/16px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--gold-text); }

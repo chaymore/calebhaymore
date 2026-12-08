@@ -42,7 +42,6 @@ export function initScene(root: HTMLElement) {
   const chatClose = root.querySelector<HTMLButtonElement>('[data-chat-close]')!;
   const offline = root.querySelector<HTMLElement>('[data-offline]')!;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const fine = matchMedia('(hover: hover) and (pointer: fine)');
   const roomUrl = root.dataset.room ?? '/room';
 
   const fisherman = createFisherman(root);
@@ -118,7 +117,7 @@ export function initScene(root: HTMLElement) {
   };
   const run = () => { if (!frame && !document.hidden) frame = requestAnimationFrame(loop); };
 
-  // Panning: drag on touch screens, follow the cursor on desktops, wheel and arrow keys everywhere.
+  // Panning: drag with a finger or the mouse, the wheel, or the arrow keys. The view never follows the cursor by itself.
   let drag: { id: number; x: number; focus: number; moved: boolean } | null = null;
   root.addEventListener('pointerdown', event => {
     if (state !== 'scene' || event.button !== 0 || (event.target as HTMLElement).closest('[data-chat-panel], .scene-caption')) return;
@@ -131,10 +130,6 @@ export function initScene(root: HTMLElement) {
       const dx = event.clientX - drag.x;
       if (Math.abs(dx) > 6) drag.moved = true;
       if (drag.moved) focus = focusTarget = clampFocus(drag.focus - dx / (P.width * view.scale));
-      run();
-    } else if (fine.matches && event.pointerType === 'mouse' && !drag) {
-      const range = panRange(viewport, P) / (P.width * coverScale(viewport, P));
-      focusTarget = clampFocus(.5 + (event.clientX / viewport.width - .5) * (range + .02));
       run();
     }
   });
