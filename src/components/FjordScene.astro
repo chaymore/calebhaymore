@@ -15,7 +15,7 @@ const fisherArea = { x: 2370, y: 960, width: 210, height: 350 };
 const meta = {
   painting: P,
   close: C,
-  house: { door: { x: 996, y: 796 } },
+  house: { door: scene.door.centre },
   fisher: { head: { x: 2468, y: 1030 } },
   face: { x: 2003, y: 585 },
 };
@@ -36,6 +36,8 @@ const v = '?v=fjord-1';
     <canvas class="scene-canvas" data-canvas aria-hidden="true"></canvas>
     <img class="fisher fisher-back" src={`/scene/fisher-back.webp${v}`} alt="" style={box(scene.fisher, P)} draggable="false" />
     <img class="fisher fisher-turn" src={`/scene/fisher-turn.webp${v}`} alt="" style={box(scene.fisher, P)} draggable="false" />
+    <img class="door door-ajar" src={`/scene/door-ajar.webp${v}`} alt="" style={box(scene.door, P)} draggable="false" />
+    <img class="door door-open" src={`/scene/door-open.webp${v}`} alt="" style={box(scene.door, P)} draggable="false" />
     <button type="button" class="spot spot-house" data-spot="house" style={box(houseArea, P)} aria-label="Step inside the house: Caleb's room"></button>
     <button type="button" class="spot spot-fisher" data-spot="fisher" style={box(fisherArea, P)} aria-label="Talk to the fisherman: it is Caleb"></button>
   </div>
@@ -95,6 +97,16 @@ const v = '?v=fjord-1';
   /* Hovering the fisherman makes him look back over his shoulder. */
   .scene:not([data-state]):has(.spot-fisher:hover, .spot-fisher:focus-visible) .fisher-turn { opacity: 1; transition-duration: .45s; }
   .scene:not([data-state]):has(.spot-fisher:hover, .spot-fisher:focus-visible) .fisher-back { opacity: 0; transition-duration: .45s; }
+
+  /* The cabin door creaks open on hover: a crack of lamplight first, then the doorway. */
+  .door { position: absolute; pointer-events: none; opacity: 0; transition: opacity .5s ease; }
+  .door-ajar { transition-delay: .25s; }
+  .door-open { transition-delay: 0s; }
+  .scene:has(.spot-house:hover, .spot-house:focus-visible) .door-ajar,
+  .scene[data-state="house"] .door-ajar { opacity: 1; transition: opacity .45s ease; }
+  .scene:has(.spot-house:hover, .spot-house:focus-visible) .door-open,
+  .scene[data-state="house"] .door-open { opacity: 1; transition: opacity 1.1s ease .5s; }
+  .scene[data-state="house"] .door-open { transition-delay: 0s; transition-duration: .4s; }
   .orn { display: block; width: 52px; height: 12px; fill: var(--gold-l); }
 
   /* Hotspots: invisible. Visitors find them by exploring. */

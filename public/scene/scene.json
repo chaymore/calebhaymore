@@ -1,5 +1,15 @@
 {
  "version": 1,
+ "door": {
+  "x": 430,
+  "y": 685,
+  "width": 502,
+  "height": 521,
+  "centre": {
+   "x": 624,
+   "y": 872
+  }
+ },
  "painting": {
   "width": 3840,
   "height": 1648

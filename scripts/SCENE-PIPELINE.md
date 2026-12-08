@@ -42,3 +42,13 @@ After a rebuild, change `?v=fjord-1` in `FjordScene.astro` so browsers fetch the
 - `scene/painting.ts`: WebGL water shimmer and cloud drift.
 - `scene/fisherman.ts`: `window.calebPortrait` for the chat. `PortraitSpeech` reads the reply audio; the mouth shape sets the opacity of each painted mouth frame. He also blinks and breathes.
 - `scene/scene.ts`: panning (drag on touch, cursor on desktop, wheel, arrow keys), the phone glide from the cabin to the fisherman, the cabin zoom into `/room`, and the fisherman turn, zoom, and chat. `/?talk` opens the conversation directly.
+
+## Cabin door
+
+The cabin door was added after the first painting. Crop (240, 360, 1264, 1384) of the painting was edited three times with gpt-image-2.6:
+
+1. `door_closed.png`: add a closed plank door and a stone step to the long wall.
+2. `door_ajar.png`: from `door_closed.png`, the door a hand's width open with lamplight in the gap.
+3. `door_open.png`: from `door_closed.png`, the door wide open, a lamplit room inside, light on the grass.
+
+`prepare-scene.py` pastes the closed door into the plate, and writes `door-ajar.webp` and `door-open.webp` as overlays. Hovering the cabin fades in the ajar frame, then the open frame. A click zooms to `scene.door.centre`.
