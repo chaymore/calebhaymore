@@ -1,0 +1,534 @@
+[
+ {
+  "file": "000.webp",
+  "title": "Thinking, Fast and Slow",
+  "author": "DANIEL KAHNEMAN",
+  "width": 115,
+  "height": 605
+ },
+ {
+  "file": "001.webp",
+  "title": "The 7 Habits of Highly Effective People",
+  "author": "STEPHEN R. COVEY",
+  "width": 86,
+  "height": 605
+ },
+ {
+  "file": "002.webp",
+  "title": "CAN'T HURT ME",
+  "author": "DAVID GOGGINS",
+  "width": 98,
+  "height": 691
+ },
+ {
+  "file": "003.webp",
+  "title": "Tress of the Emerald Sea",
+  "author": "BRANDON SANDERSON",
+  "width": 115,
+  "height": 691
+ },
+ {
+  "file": "004.webp",
+  "title": "The Sunlit Man",
+  "author": "BRANDON SANDERSON",
+  "width": 103,
+  "height": 691
+ },
+ {
+  "file": "005.webp",
+  "title": "SAPIENS",
+  "author": "YUVAL NOAH HARARI",
+  "width": 115,
+  "height": 605
+ },
+ {
+  "file": "006.webp",
+  "title": "Gilead",
+  "author": "Marilynne Robinson",
+  "width": 75,
+  "height": 605
+ },
+ {
+  "file": "007.webp",
+  "title": "MERE CHRISTIANITY",
+  "author": "C.S. LEWIS",
+  "width": 63,
+  "height": 605
+ },
+ {
+  "file": "008.webp",
+  "title": "Yumi and the Nightmare Painter",
+  "author": "BRANDON SANDERSON",
+  "width": 121,
+  "height": 691
+ },
+ {
+  "file": "009.webp",
+  "title": "THE THREE-BODY PROBLEM",
+  "author": "CIXIN LIU",
+  "width": 92,
+  "height": 605
+ },
+ {
+  "file": "010.webp",
+  "title": "We Are Legion (We Are Bob)",
+  "author": "DENNIS E. TAYLOR",
+  "width": 75,
+  "height": 605
+ },
+ {
+  "file": "011.webp",
+  "title": "The Count of Monte Cristo",
+  "author": "DUMAS",
+  "width": 178,
+  "height": 513
+ },
+ {
+  "file": "012.webp",
+  "title": "ATOMIC HABITS",
+  "author": "JAMES CLEAR",
+  "width": 86,
+  "height": 691
+ },
+ {
+  "file": "013.webp",
+  "title": "TOO BIG TO FAIL",
+  "author": "ANDREW ROSS SORKIN",
+  "width": 130,
+  "height": 605
+ },
+ {
+  "file": "014.webp",
+  "title": "HILLBILLY ELEGY",
+  "author": "J.D. VANCE",
+  "width": 81,
+  "height": 605
+ },
+ {
+  "file": "015.webp",
+  "title": "Wind and Truth",
+  "author": "BRANDON SANDERSON",
+  "width": 201,
+  "height": 691
+ },
+ {
+  "file": "016.webp",
+  "title": "THE COLOR OF MAGIC",
+  "author": "TERRY PRATCHETT",
+  "width": 69,
+  "height": 513
+ },
+ {
+  "file": "017.webp",
+  "title": "THE LIGHT FANTASTIC",
+  "author": "TERRY PRATCHETT",
+  "width": 69,
+  "height": 513
+ },
+ {
+  "file": "018.webp",
+  "title": "EQUAL RITES",
+  "author": "TERRY PRATCHETT",
+  "width": 63,
+  "height": 513
+ },
+ {
+  "file": "019.webp",
+  "title": "The Power of Consistency",
+  "author": "WELDON LONG",
+  "width": 75,
+  "height": 691
+ },
+ {
+  "file": "020.webp",
+  "title": "Murder on the Links",
+  "author": "AGATHA CHRISTIE",
+  "width": 57,
+  "height": 513
+ },
+ {
+  "file": "021.webp",
+  "title": "And Then There Were None",
+  "author": "AGATHA CHRISTIE",
+  "width": 57,
+  "height": 513
+ },
+ {
+  "file": "022.webp",
+  "title": "BORN TO RUN",
+  "author": "CHRISTOPHER MCDOUGALL",
+  "width": 86,
+  "height": 605
+ },
+ {
+  "file": "023.webp",
+  "title": "PROJECT HAIL MARY",
+  "author": "ANDY WEIR",
+  "width": 115,
+  "height": 691
+ },
+ {
+  "file": "024.webp",
+  "title": "Source Code",
+  "author": "BILL GATES",
+  "width": 109,
+  "height": 691
+ },
+ {
+  "file": "025.webp",
+  "title": "The Princess Bride",
+  "author": "William Goldman",
+  "width": 92,
+  "height": 605
+ },
+ {
+  "file": "026.webp",
+  "title": "The Walk",
+  "author": "Richard Paul Evans",
+  "width": 75,
+  "height": 691
+ },
+ {
+  "file": "027.webp",
+  "title": "The Ruins of Gorlan",
+  "author": "John Flanagan",
+  "width": 86,
+  "height": 605
+ },
+ {
+  "file": "028.webp",
+  "title": "The Burning Bridge",
+  "author": "John Flanagan",
+  "width": 86,
+  "height": 605
+ },
+ {
+  "file": "029.webp",
+  "title": "The Siege of Macindaw",
+  "author": "John Flanagan",
+  "width": 86,
+  "height": 605
+ },
+ {
+  "file": "030.webp",
+  "title": "The Emperor of Nihon-Ja",
+  "author": "John Flanagan",
+  "width": 92,
+  "height": 605
+ },
+ {
+  "file": "031.webp",
+  "title": "DUNE",
+  "author": "FRANK HERBERT",
+  "width": 144,
+  "height": 605
+ },
+ {
+  "file": "032.webp",
+  "title": "DUNE MESSIAH",
+  "author": "FRANK HERBERT",
+  "width": 86,
+  "height": 605
+ },
+ {
+  "file": "033.webp",
+  "title": "Edenbrooke",
+  "author": "Julianne Donaldson",
+  "width": 81,
+  "height": 605
+ },
+ {
+  "file": "034.webp",
+  "title": "THE DARK FOREST",
+  "author": "CIXIN LIU",
+  "width": 121,
+  "height": 605
+ },
+ {
+  "file": "035.webp",
+  "title": "DEATH'S END",
+  "author": "CIXIN LIU",
+  "width": 144,
+  "height": 605
+ },
+ {
+  "file": "036.webp",
+  "title": "FOUNDATION",
+  "author": "ISAAC ASIMOV",
+  "width": 57,
+  "height": 513
+ },
+ {
+  "file": "037.webp",
+  "title": "FOUNDATION AND EMPIRE",
+  "author": "ISAAC ASIMOV",
+  "width": 57,
+  "height": 513
+ },
+ {
+  "file": "038.webp",
+  "title": "SECOND FOUNDATION",
+  "author": "ISAAC ASIMOV",
+  "width": 57,
+  "height": 513
+ },
+ {
+  "file": "039.webp",
+  "title": "FOUNDATION'S EDGE",
+  "author": "ISAAC ASIMOV",
+  "width": 69,
+  "height": 513
+ },
+ {
+  "file": "040.webp",
+  "title": "WILD SWANS",
+  "author": "Jung Chang",
+  "width": 144,
+  "height": 605
+ },
+ {
+  "file": "041.webp",
+  "title": "ON CHINA",
+  "author": "HENRY KISSINGER",
+  "width": 144,
+  "height": 605
+ },
+ {
+  "file": "042.webp",
+  "title": "The Rise of Theodore Roosevelt",
+  "author": "EDMUND MORRIS",
+  "width": 158,
+  "height": 605
+ },
+ {
+  "file": "043.webp",
+  "title": "The 7½ Deaths of Evelyn Hardcastle",
+  "author": "STUART TURTON",
+  "width": 103,
+  "height": 605
+ },
+ {
+  "file": "044.webp",
+  "title": "Strange the Dreamer",
+  "author": "Laini Taylor",
+  "width": 121,
+  "height": 605
+ },
+ {
+  "file": "045.webp",
+  "title": "All the Light We Cannot See",
+  "author": "Anthony Doerr",
+  "width": 121,
+  "height": 605
+ },
+ {
+  "file": "046.webp",
+  "title": "Let My People Go Surfing",
+  "author": "YVON CHOUINARD",
+  "width": 86,
+  "height": 605
+ },
+ {
+  "file": "047.webp",
+  "title": "THE CHRONICLES OF NARNIA",
+  "author": "C.S. LEWIS",
+  "width": 216,
+  "height": 605
+ },
+ {
+  "file": "048.webp",
+  "title": "A Wrinkle in Time",
+  "author": "Madeleine L'Engle",
+  "width": 57,
+  "height": 513
+ },
+ {
+  "file": "049.webp",
+  "title": "Alcatraz Versus the Evil Librarians",
+  "author": "BRANDON SANDERSON",
+  "width": 75,
+  "height": 605
+ },
+ {
+  "file": "050.webp",
+  "title": "Steve Jobs",
+  "author": "WALTER ISAACSON",
+  "width": 158,
+  "height": 691
+ },
+ {
+  "file": "051.webp",
+  "title": "FRANKENSTEIN",
+  "author": "Mary Shelley",
+  "width": 69,
+  "height": 513
+ },
+ {
+  "file": "052.webp",
+  "title": "THE CHOSEN",
+  "author": "POTOK",
+  "width": 75,
+  "height": 513
+ },
+ {
+  "file": "053.webp",
+  "title": "JUST MERCY",
+  "author": "BRYAN STEVENSON",
+  "width": 86,
+  "height": 605
+ },
+ {
+  "file": "054.webp",
+  "title": "The Coddling of the American Mind",
+  "author": "LUKIANOFF & HAIDT",
+  "width": 86,
+  "height": 605
+ },
+ {
+  "file": "055.webp",
+  "title": "DEEP WORK",
+  "author": "CAL NEWPORT",
+  "width": 86,
+  "height": 691
+ },
+ {
+  "file": "056.webp",
+  "title": "1776",
+  "author": "DAVID MCCULLOUGH",
+  "width": 121,
+  "height": 605
+ },
+ {
+  "file": "057.webp",
+  "title": "Tailored Realities",
+  "author": "BRANDON SANDERSON",
+  "width": 86,
+  "height": 691
+ },
+ {
+  "file": "058.webp",
+  "title": "THERE IS NO ANTIMEMETICS DIVISION",
+  "author": "QNTM",
+  "width": 75,
+  "height": 605
+ },
+ {
+  "file": "059.webp",
+  "title": "Benjamin Franklin",
+  "author": "WALTER ISAACSON",
+  "width": 144,
+  "height": 691
+ },
+ {
+  "file": "060.webp",
+  "title": "ELON MUSK",
+  "author": "WALTER ISAACSON",
+  "width": 167,
+  "height": 691
+ },
+ {
+  "file": "061.webp",
+  "title": "ATLAS SHRUGGED",
+  "author": "AYN RAND",
+  "width": 190,
+  "height": 691
+ },
+ {
+  "file": "062.webp",
+  "title": "THE FOUNTAINHEAD",
+  "author": "AYN RAND",
+  "width": 132,
+  "height": 513
+ },
+ {
+  "file": "063.webp",
+  "title": "PIRANESI",
+  "author": "SUSANNA CLARKE",
+  "width": 75,
+  "height": 605
+ },
+ {
+  "file": "064.webp",
+  "title": "GATHERING BLUE",
+  "author": "LOIS LOWRY",
+  "width": 57,
+  "height": 605
+ },
+ {
+  "file": "065.webp",
+  "title": "Flowers for Algernon",
+  "author": "DANIEL KEYES",
+  "width": 69,
+  "height": 605
+ },
+ {
+  "file": "066.webp",
+  "title": "THE COMMUNIST MANIFESTO",
+  "author": "MARX & ENGELS",
+  "width": 40,
+  "height": 513
+ },
+ {
+  "file": "067.webp",
+  "title": "Blue Like Jazz",
+  "author": "Donald Miller",
+  "width": 75,
+  "height": 605
+ },
+ {
+  "file": "068.webp",
+  "title": "ANNA KARENINA",
+  "author": "LEO TOLSTOY",
+  "width": 201,
+  "height": 605
+ },
+ {
+  "file": "069.webp",
+  "title": "The Picture of Dorian Gray",
+  "author": "OSCAR WILDE",
+  "width": 63,
+  "height": 605
+ },
+ {
+  "file": "070.webp",
+  "title": "A Short Stay in Hell",
+  "author": "Steven L. Peck",
+  "width": 40,
+  "height": 605
+ },
+ {
+  "file": "071.webp",
+  "title": "Harry Potter and the Methods of Rationality",
+  "author": "Eliezer Yudkowsky",
+  "width": 173,
+  "height": 605
+ },
+ {
+  "file": "072.webp",
+  "title": "SHOE DOG",
+  "author": "PHIL KNIGHT",
+  "width": 103,
+  "height": 691
+ },
+ {
+  "file": "073.webp",
+  "title": "ANTHEM",
+  "author": "AYN RAND",
+  "width": 34,
+  "height": 513
+ },
+ {
+  "file": "074.webp",
+  "title": "The Paper Menagerie",
+  "author": "Ken Liu",
+  "width": 103,
+  "height": 605
+ },
+ {
+  "file": "075.webp",
+  "title": "IF ANYONE BUILDS IT, EVERYONE DIES",
+  "author": "YUDKOWSKY & SOARES",
+  "width": 86,
+  "height": 691
+ }
+]

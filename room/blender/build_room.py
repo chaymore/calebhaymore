@@ -173,9 +173,12 @@ def strings_mat():
 M_OAK = lambda a="x": wood("oak", (0.30, 0.17, 0.08), (0.55, 0.36, 0.19), a)
 M_WALNUT = lambda a="x": wood("walnut", (0.11, 0.055, 0.03), (0.27, 0.15, 0.08), a, rough=0.35)
 M_PINE = lambda a="x": wood("pine", (0.52, 0.36, 0.19), (0.72, 0.55, 0.33), a, rough=0.5)
-M_PLASTER = flat("plaster", (0.80, 0.72, 0.58), rough=0.92, bump=0.25, bump_scale=60)
-M_CEIL = flat("ceiling", (0.84, 0.80, 0.70), rough=0.95)
-M_TRIM = flat("trim_paint", (0.83, 0.79, 0.68), rough=0.5)
+M_LOG = lambda a="z": wood("log", (0.34, 0.19, 0.08), (0.60, 0.40, 0.19), a, scale=3.0, rough=0.62, stretch=9.0)
+M_PLASTER = flat("chinking", (0.64, 0.57, 0.44), rough=0.95, bump=0.5, bump_scale=160)   # the mortar between the logs
+M_CEIL = M_PINE("y")
+M_TRIM = M_PINE("z")
+M_BARK = flat("bark", (0.10, 0.07, 0.05), rough=0.95, bump=1.2, bump_scale=90)
+M_IRON = flat("forged_iron", (0.03, 0.03, 0.032), rough=0.7, metal=0.6)
 M_BRASS = flat("brass", (0.78, 0.57, 0.24), rough=0.32, metal=1.0)
 M_BLACK = flat("black_metal", (0.025, 0.025, 0.028), rough=0.45, metal=0.9)
 M_PAPER = flat("paper", (0.86, 0.82, 0.70), rough=0.8)
@@ -389,32 +392,72 @@ def own_shelf(items, x, y_front, z):
 
 
 # ----------------------------------------------------------------------------- shell
+LOGS = 12                                              # logs per wall, floor to ceiling
+LOG_R = H / LOGS / 2 * 0.93                            # half height of a log; the gap between logs shows the mortar
+LOG_D = 0.034                                          # how far a log bulges out of the mortar
+DOOR_Y0, DOOR_Y1, DOOR_TOP = -HY + 0.1, -HY + 1.0, 2.05 + 0.09
+
+
+def log_run(name, axis, plane, a0, a1, z, inward):
+    """One hewn log along a wall: a squashed cylinder whose face lies on the wall plane."""
+    length = a1 - a0
+    mid = (a0 + a1) / 2
+    if axis == "x":
+        ob = cyl(name, LOG_R, LOG_R, length, (mid, plane + inward * LOG_D, z), M_LOG("z"), seg=18, rot=(0, math.pi / 2, 0), caps=False)
+        ob.scale = (1, LOG_D / LOG_R, 1)
+    else:
+        ob = cyl(name, LOG_R, LOG_R, length, (plane + inward * LOG_D, mid, z), M_LOG("z"), seg=18, rot=(math.pi / 2, 0, 0), caps=False)
+        ob.scale = (LOG_D / LOG_R, 1, 1)
+    for poly in ob.data.polygons:
+        poly.use_smooth = True
+    return ob
+
+
 def build_shell():
     group("room")
     T = 0.28
     fl = box("floor", (W + 2 * T, D + 2 * T, 0.1), (0, 0, -0.05), floor_mat(), bevel=0)
     box("ceiling", (W + 2 * T, D + 2 * T, 0.1), (0, 0, H + 0.05), M_CEIL, bevel=0)
-    box("wall_n", (W + 2 * T, T, H), (0, HY + T / 2, H / 2), M_PLASTER, bevel=0)
-    box("wall_s", (W + 2 * T, T, H), (0, -HY - T / 2, H / 2), M_PLASTER, bevel=0)
-    box("wall_w", (T, D, H), (-HX - T / 2, 0, H / 2), M_PLASTER, bevel=0)
+    S = LOG_D * 1.2                                   # the mortar sits this far behind the face of the logs
+    box("wall_n", (W + 2 * T, T, H), (0, HY + S + T / 2, H / 2), M_PLASTER, bevel=0)
+    box("wall_s", (W + 2 * T, T, H), (0, -HY - S - T / 2, H / 2), M_PLASTER, bevel=0)
+    box("wall_w", (T, D, H), (-HX - S - T / 2, 0, H / 2), M_PLASTER, bevel=0)
     # east wall with a window opening: y -0.95..0.95, z 0.95..2.28
     wy, z0, z1 = 0.46, 0.95, 2.15
-    x = HX + T / 2
+    x = HX + T / 2 + S
     box("wall_e_low", (T, D, z0), (x, 0, z0 / 2), M_PLASTER, bevel=0)
     box("wall_e_top", (T, D, H - z1), (x, 0, (H + z1) / 2), M_PLASTER, bevel=0)
     side = HY - wy
     box("wall_e_l", (T, side, z1 - z0), (x, -wy - side / 2, (z0 + z1) / 2), M_PLASTER, bevel=0)
     box("wall_e_r", (T, side, z1 - z0), (x, wy + side / 2, (z0 + z1) / 2), M_PLASTER, bevel=0)
-    # baseboards
-    bh, bt = 0.11, 0.018
-    box("base_n", (W, bt, bh), (0, HY - bt / 2, bh / 2), M_TRIM)
-    box("base_s", (W, bt, bh), (0, -HY + bt / 2, bh / 2), M_TRIM)
-    box("base_e", (bt, D, bh), (HX - bt / 2, 0, bh / 2), M_TRIM)
-    box("base_w", (bt, HY + 0.82, bh), (-HX + bt / 2, (HY - 0.82) / 2, bh / 2), M_TRIM)
-    # picture rail
-    for nm, sz, lc in [("n", (W, 0.02, 0.035), (0, HY - 0.01, 2.36)), ("s", (W, 0.02, 0.035), (0, -HY + 0.01, 2.36)),
-                       ("w", (0.02, D, 0.035), (-HX + 0.01, 0, 2.36))]:
-        box("rail_" + nm, sz, lc, M_TRIM)
+    # hewn logs: their faces are where a plaster wall used to be, so everything hung on a wall still sits on it
+    for k in range(LOGS):
+        z = (k + 0.5) * H / LOGS
+        lo, hi = z - LOG_R, z + LOG_R
+        log_run("log_n", "x", HY, -HX - 0.04, HX + 0.04, z, +1)
+        log_run("log_s", "x", -HY, -HX - 0.04, HX + 0.04, z, -1)
+        if hi > z0 - 0.02 and lo < z1 + 0.02:          # the window cuts the east wall
+            log_run("log_e", "y", HX, -HY, -wy, z, +1)
+            log_run("log_e", "y", HX, wy, HY, z, +1)
+        else:
+            log_run("log_e", "y", HX, -HY, HY, z, +1)
+        if lo < DOOR_TOP:                              # the door cuts the west wall at its south end
+            log_run("log_w", "y", -HX, DOOR_Y1 + 0.09, HY, z, -1)
+        else:
+            log_run("log_w", "y", -HX, -HY, HY, z, -1)
+    # ceiling beams
+    for by in (-1.15, 0.0, 1.15):
+        box("ceiling_beam", (W + 0.1, 0.15, 0.17), (0, by, H - 0.085), M_LOG("x"), bevel=0.02)
+    # an iron lantern hangs from the middle beam and lights the whole room
+    lz = H - 0.62
+    cyl("lantern_chain", 0.006, 0.006, H - 0.17 - lz - 0.16, (0, 0, (H - 0.17 + lz + 0.16) / 2), M_IRON, seg=8)
+    cyl("lantern_cap", 0.02, 0.11, 0.07, (0, 0, lz + 0.16), M_IRON, seg=20)
+    cyl("lantern_glass", 0.075, 0.075, 0.2, (0, 0, lz + 0.03), flat("lantern_glow", (0.95, 0.75, 0.45), rough=0.3, emit=(1.0, 0.62, 0.3), emit_strength=6.0), seg=16)
+    cyl("lantern_base", 0.09, 0.07, 0.03, (0, 0, lz - 0.085), M_IRON, seg=20)
+    for k in range(4):
+        a_ = k * math.pi / 2 + math.pi / 4
+        box("lantern_bar", (0.012, 0.012, 0.24), (0.078 * math.cos(a_), 0.078 * math.sin(a_), lz + 0.03), M_IRON, bevel=0.002)
+    add_point("lantern_light", (0, 0, lz), (1.0, 0.64, 0.34), 55, 0.08)
 
     # window frame and mullions, set at the outside face of the reveal
     group("window")
@@ -679,7 +722,9 @@ def build_nook():
 
     # ---- reading chair, south half: a leather club chair turned toward the middle of the room
     group("nook")
+    # ---- an antique recliner: an oak Morris chair with a reclined back and loose leather cushions
     leather = leather_mat("chair_leather", (0.31, 0.12, 0.045))
+    oak = M_OAK("z")
     cx, cy = HX - 0.62, -HY + 0.62
     yaw = math.atan2(cy, cx)                           # its front (local -x) points at the centre of the room
     rm = Euler((0, 0, yaw)).to_matrix()
@@ -689,48 +734,49 @@ def build_nook():
 
     def rot(rx=0.0, ry=0.0):                           # local tilt, then the chair's turn
         return (rx, ry, yaw)
-    box("club_base", (0.8, 0.84, 0.2), cp((0.02, 0, 0.2)), leather, bevel=0.035, rot=rot(), segs=4)
-    box("club_seat", (0.6, 0.56, 0.13), cp((-0.07, 0, 0.365)), leather, bevel=0.055, rot=rot(), segs=5)
-    def rounded_rect(hx, hy, r, n=6):                  # outline of the cushion top: straight sides, round corners
-        pts = []
-        for cxs, cys, a0 in ((hx - r, hy - r, 0), (-hx + r, hy - r, 90), (-hx + r, -hy + r, 180), (hx - r, -hy + r, 270)):
-            for k in range(n + 1):
-                a = math.radians(a0 + 90 * k / n)
-                pts.append((cxs + r * math.cos(a), cys + r * math.sin(a)))
-        return pts + pts[:1]
-    piping = [cp((-0.07 + px, py_, 0.43)) for px, py_ in rounded_rect(0.296, 0.276, 0.05)]
-    tube("seat_piping", piping, [0.0055] * len(piping), leather, seg=8, caps=(False, False))
+    fx, bx, sy_, arm_z = -0.36, 0.3, 0.33, 0.62
+    for x_ in (fx, bx):                                # four square posts up to the arms
+        for sy in (-1, 1):
+            box("morris_post", (0.06, 0.06, arm_z), cp((x_, sy * sy_, arm_z / 2)), oak, bevel=0.006, rot=rot())
     for sy in (-1, 1):
-        box("club_arm", (0.8, 0.15, 0.27), cp((0.02, sy * 0.355, 0.42)), leather, bevel=0.045, rot=rot(), segs=4)
-        cyl("club_arm_roll", 0.078, 0.078, 0.8, cp((0.02, sy * 0.365, 0.585)), leather, seg=28, rot=rot(0, math.pi / 2))
-        cyl("club_arm_scroll", 0.083, 0.083, 0.03, cp((-0.385, sy * 0.365, 0.585)), leather, seg=28, rot=rot(0, math.pi / 2))
-        for k in range(9):                             # brass nailheads around the arm scroll
-            a = k * math.pi / 8 - math.pi / 2
-            sphere("nailhead", 0.006, cp((-0.402, sy * 0.365 + 0.072 * math.cos(a), 0.585 + 0.072 * math.sin(a))), M_BRASS, seg=8)
-    back_c = Vector((0.31, 0, 0.66))
-    box("club_back", (0.2, 0.6, 0.5), cp(back_c), leather, bevel=0.06, rot=rot(0, 0.18), segs=4)
-    cyl("club_back_roll", 0.085, 0.085, 0.66, cp((0.355, 0, 0.9)), leather, seg=28, rot=rot(math.pi / 2, 0))
-    tilt = Euler((0, 0.18, 0)).to_matrix()
-    tufts = [(yy, -0.1) for yy in (-0.17, 0.0, 0.17)] + [(yy, 0.07) for yy in (-0.085, 0.085)]   # diamond tufting
-    for yy, zz in tufts:
-        sphere("tuft", 0.011, cp(back_c + tilt @ Vector((-0.101, yy, zz))), flat("tuft", (0.16, 0.06, 0.02), rough=0.4), seg=10)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            cyl("club_leg", 0.025, 0.018, 0.1, cp((0.02 + sx * 0.34, sy * 0.36, 0.05)), M_WALNUT("z"), seg=14)
-    box("chair_pillow", (0.12, 0.4, 0.34), cp((0.12, 0.08, 0.63)), cloth("pillow_cream", (0.72, 0.64, 0.50)), bevel=0.055, rot=rot(0, -0.25), segs=4)
+        box("morris_arm", (0.86, 0.13, 0.035), cp(((fx + bx) / 2 - 0.02, sy * sy_, arm_z + 0.0175)), M_OAK("x"), bevel=0.01, rot=rot())
+        sphere("morris_corbel", 0.03, cp((fx - 0.01, sy * sy_, arm_z - 0.03)), oak, scale=(1, 0.8, 1.2))
+        box("morris_rail_low", (bx - fx, 0.035, 0.07), cp(((fx + bx) / 2, sy * sy_, 0.16)), M_OAK("x"), bevel=0.004, rot=rot())
+        box("morris_rail_seat", (bx - fx, 0.035, 0.09), cp(((fx + bx) / 2, sy * sy_, 0.34)), M_OAK("x"), bevel=0.004, rot=rot())
+        for k in range(4):                             # slats under each arm
+            sx_ = fx + 0.12 + k * (bx - fx - 0.24) / 3
+            box("morris_slat", (0.05, 0.022, arm_z - 0.39), cp((sx_, sy * sy_, 0.39 + (arm_z - 0.39) / 2)), oak, bevel=0.003, rot=rot())
+        for k in range(3):                             # the pegs that set the angle of the back
+            cyl("morris_peg", 0.008, 0.008, 0.05, cp((bx + 0.06 - k * 0.05, sy * sy_, arm_z + 0.06)), M_WALNUT("z"), seg=10, rot=rot())
+    box("morris_front_rail", (0.035, 2 * sy_, 0.09), cp((fx, 0, 0.34)), M_OAK("y"), bevel=0.004, rot=rot())
+    box("morris_back_rail", (0.035, 2 * sy_, 0.09), cp((bx, 0, 0.34)), M_OAK("y"), bevel=0.004, rot=rot())
+    box("seat_cushion", (0.64, 0.6, 0.12), cp((-0.04, 0, 0.43)), leather, bevel=0.045, rot=rot(), segs=4)
+    # the back: two stiles and slats, leaning back from a pivot at the rear of the seat
+    lean = 0.42
+    tm = Euler((0, -lean, 0)).to_matrix()
+    pivot = Vector((bx - 0.03, 0, 0.42))
+    bh_ = 0.72
+    for sy in (-1, 1):
+        box("morris_stile", (0.045, 0.045, bh_), cp(pivot + tm @ Vector((0, sy * (sy_ - 0.06), bh_ / 2))), oak, bevel=0.005, rot=rot(0, -lean))
+    for k in range(4):
+        box("morris_back_slat", (0.02, 2 * sy_ - 0.14, 0.06), cp(pivot + tm @ Vector((0.005, 0, 0.18 + k * 0.15))), M_OAK("y"), bevel=0.003, rot=rot(0, -lean))
+    box("morris_back_top", (0.05, 2 * sy_ - 0.06, 0.05), cp(pivot + tm @ Vector((0, 0, bh_ - 0.02))), M_OAK("y"), bevel=0.008, rot=rot(0, -lean))
+    box("back_cushion", (0.11, 0.56, 0.64), cp(pivot + tm @ Vector((-0.07, 0, 0.36))), leather, bevel=0.045, rot=rot(0, -lean), segs=4)
+    cyl("brace_rod", 0.009, 0.009, 2 * sy_ + 0.1, cp((bx + 0.11, 0, arm_z + 0.06)), M_BRASS, seg=10, rot=rot(math.pi / 2, 0))
+    box("chair_pillow", (0.12, 0.36, 0.3), cp((0.05, 0.1, 0.62)), cloth("pillow_cream", (0.72, 0.64, 0.50)), bevel=0.055, rot=rot(0, -lean + 0.1), segs=4)
     bl = cloth("blanket_plaid", (0.30, 0.08, 0.07))
-    box("blanket_over_arm", (0.46, 0.2, 0.035), cp((0.04, -0.365, 0.675)), bl, bevel=0.016, rot=rot(), segs=3)
-    box("blanket_drop", (0.46, 0.03, 0.32), cp((0.04, -0.46, 0.52)), bl, bevel=0.013, rot=rot(), segs=3)
-    box("blanket_drop_in", (0.46, 0.03, 0.14), cp((0.04, -0.27, 0.6)), bl, bevel=0.013, rot=rot(), segs=3)
-    box("footstool", (0.42, 0.52, 0.2), cp((-0.86, 0.0, 0.25)), leather, bevel=0.06, rot=rot(), segs=5)
+    box("blanket_over_arm", (0.46, 0.17, 0.03), cp((0.0, -sy_, arm_z + 0.05)), bl, bevel=0.014, rot=rot(), segs=3)
+    box("blanket_drop", (0.46, 0.03, 0.34), cp((0.0, -sy_ - 0.085, arm_z - 0.12)), bl, bevel=0.012, rot=rot(), segs=3)
+    box("footstool", (0.4, 0.5, 0.11), cp((-0.86, 0.0, 0.36)), leather, bevel=0.045, rot=rot(), segs=4)
+    box("footstool_frame", (0.42, 0.52, 0.06), cp((-0.86, 0.0, 0.28)), M_OAK("x"), bevel=0.006, rot=rot())
     for sx in (-1, 1):
         for sy in (-1, 1):
-            cyl("footstool_leg", 0.02, 0.014, 0.15, cp((-0.86 + sx * 0.15, sy * 0.2, 0.075)), M_WALNUT("z"), seg=12)
-    # side table by the window with the open book and a mug
+            box("footstool_leg", (0.04, 0.04, 0.26), cp((-0.86 + sx * 0.18, sy * 0.23, 0.13)), oak, bevel=0.004, rot=rot())
+    # a log-round side table by the window with the open book and a mug
     tx, ty = HX - 0.3, -0.45
-    cyl("side_table_top", 0.2, 0.2, 0.025, (tx, ty, 0.56), M_WALNUT("x"), seg=40)
-    cyl("side_table_stem", 0.02, 0.02, 0.53, (tx, ty, 0.28), M_WALNUT("z"), seg=14)
-    cyl("side_table_foot", 0.15, 0.16, 0.02, (tx, ty, 0.01), M_WALNUT("x"), seg=32)
+    cyl("stump", 0.2, 0.17, 0.548, (tx, ty, 0.274), M_BARK, seg=22)          # a log round from the woodpile
+    cyl("stump_top", 0.172, 0.172, 0.025, (tx, ty, 0.56), M_PINE("x"), seg=40)
+    cyl("stump_rings", 0.11, 0.11, 0.026, (tx, ty, 0.56), M_OAK("x"), seg=32)
     zt = 0.5725
     # Caleb's Taiwanese edition of 三體, cover up
     bw_, bh_, bt_ = 0.148, 0.21, 0.026
@@ -769,23 +815,34 @@ def glow_decal(name, w, h, loc, rot, path, strength=1.4):
 
 
 def build_desk():
-    """South wall: only the desk. A monitor, a MacBook Air on a stand, a keyboard and a trackpad, and the chair."""
+    """South wall: an oak writing desk with a monitor and an open notebook, certificates and prints above,
+    and a wall calendar beside it."""
     group("desk")
-    dw, dd, dh = 1.5, 0.72, 0.75
+    dw, dd, dh = 1.5, 0.7, 0.76
     dx = 0.0
     yc = -HY + dd / 2 + 0.02
-    box("desk_top", (dw, dd, 0.035), (dx, yc, dh - 0.0175), M_WALNUT("x"), bevel=0.006)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            box("desk_leg", (0.045, 0.045, dh - 0.035), (dx + sx * (dw / 2 - 0.05), yc + sy * (dd / 2 - 0.05), (dh - 0.035) / 2), M_WALNUT("z"))
-    box("desk_apron", (dw - 0.14, 0.02, 0.08), (dx, yc + dd / 2 - 0.06, dh - 0.075), M_WALNUT("x"))
-    box("desk_apron_back", (dw - 0.14, 0.02, 0.08), (dx, yc - dd / 2 + 0.06, dh - 0.075), M_WALNUT("x"))
+    oak_x, oak_z = M_OAK("x"), M_OAK("z")
+    box("desk_top", (dw + 0.04, dd + 0.03, 0.045), (dx, yc, dh - 0.0225), oak_x, bevel=0.008)
+    for k in range(4):                                 # the top is four boards; show the joins
+        box("desk_board_join", (dw + 0.04, 0.003, 0.002), (dx, yc - dd / 2 + (k + 1) * dd / 5, dh + 0.0005), flat("board_join", (0.12, 0.06, 0.03), rough=0.8), bevel=0)
+    ph_ = dh - 0.045                                   # pedestal height
+    for sx in (-1, 1):                                 # two pedestals of drawers
+        px = dx + sx * (dw / 2 - 0.22)
+        box("pedestal", (0.4, dd - 0.04, ph_), (px, yc, ph_ / 2), oak_z, bevel=0.006)
+        box("pedestal_plinth", (0.42, dd - 0.02, 0.06), (px, yc + 0.005, 0.03), oak_x, bevel=0.006)
+        for r_, (zz, hh) in enumerate(((0.1, 0.2), (0.33, 0.15), (0.51, 0.15))):
+            fz = zz + hh / 2
+            box("drawer_front", (0.35, 0.02, hh - 0.02), (px, yc + (dd - 0.04) / 2 + 0.008, fz), oak_x, bevel=0.006)
+            cyl("drawer_pull", 0.015, 0.015, 0.02, (px, yc + (dd - 0.04) / 2 + 0.026, fz), M_BRASS, seg=16, rot=(math.pi / 2, 0, 0))
+    box("desk_modesty", (dw - 0.84, 0.02, ph_ - 0.2), (dx, yc - dd / 2 + 0.05, (ph_ + 0.2) / 2), oak_z, bevel=0.004)
+    box("desk_drawer_mid", (dw - 0.86, 0.02, 0.09), (dx, yc + (dd - 0.04) / 2 + 0.008, dh - 0.1), oak_x, bevel=0.006)
+    cyl("drawer_pull", 0.015, 0.015, 0.02, (dx, yc + (dd - 0.04) / 2 + 0.026, dh - 0.1), M_BRASS, seg=16, rot=(math.pi / 2, 0, 0))
     z = dh
     alu = flat("aluminium", (0.62, 0.63, 0.65), rough=0.3, metal=1.0)
     dark = flat("bezel", (0.015, 0.015, 0.017), rough=0.2)
 
     # monitor on an angled aluminium stand, screen facing the room (+y)
-    mx, my = dx - 0.14, -HY + 0.22
+    mx, my = dx - 0.2, -HY + 0.22
     sw, sh = 0.62, 0.355                                 # the visible screen
     mz = z + 0.17 + sh / 2
     box("monitor_back", (sw + 0.03, 0.022, sh + 0.03), (mx, my - 0.012, mz), alu, bevel=0.008)
@@ -794,34 +851,41 @@ def build_desk():
     box("monitor_foot", (0.2, 0.2, 0.007), (mx, my - 0.03, z + 0.0035), alu, bevel=0.003)
     box("monitor_arm", (0.16, 0.012, 0.25), (mx, my - 0.07, z + 0.12), alu, bevel=0.004, rot=(-0.38, 0, 0))
 
-    # MacBook Air on a laptop stand, to the right of the monitor
-    lx, ly = dx + 0.45, -HY + 0.3
-    tilt = -0.32                                         # the stand lifts the back (wall) edge of the laptop
-    sp = Euler((tilt, 0, 0)).to_matrix()
-    deck = Vector((lx, ly, z + 0.14))
-    for sx in (-1, 1):                                   # two side plates and a cross bar
-        prism("stand_side", [(-0.11, -0.13), (0.1, -0.13), (0.1, -0.035), (-0.11, 0.03)], 0.008, Vector((lx + sx * 0.11, ly, z + 0.13)), alu, rot=(0, 0, math.pi / 2), bevel=0.002)
-    box("stand_bar", (0.23, 0.02, 0.012), (lx, ly + 0.1, z + 0.006), alu, bevel=0.003)
-    box("stand_top", (0.26, 0.2, 0.006), deck, alu, bevel=0.002, rot=(tilt, 0, 0))
-    base_c = deck + sp @ Vector((0, 0.01, 0.009))
-    box("macbook_base", (0.34, 0.238, 0.011), base_c, alu, bevel=0.004, rot=(tilt, 0, 0))
-    decal("macbook_keys", 0.27, 0.11, base_c + sp @ Vector((0, 0.03, 0.0058)), (-math.pi / 2 - tilt, 0, math.pi), art.keyboard(0.27, 0.11, rows=6, cols=14))
-    hinge = base_c + sp @ Vector((0, -0.119, 0.005))
-    lid_rot = Euler((tilt + 0.5, 0, 0))                  # opened a little past upright, leaning back
-    lm = lid_rot.to_matrix()
-    lid_c = hinge + lm @ Vector((0, 0, 0.11))
-    box("macbook_lid", (0.34, 0.006, 0.226), lid_c, alu, bevel=0.003, rot=tuple(lid_rot))
-    box("macbook_bezel", (0.33, 0.002, 0.214), lid_c + lm @ Vector((0, 0.0035, 0)), dark, bevel=0.001, rot=tuple(lid_rot))
-    glow_decal("macbook_screen", 0.318, 0.2, lid_c + lm @ Vector((0, 0.0048, 0.002)), (-lid_rot.x, 0, math.pi), art.wallpaper(0.318, 0.2), 1.3)
-
     # keyboard and trackpad in front of the monitor
     kx, ky = mx, yc + 0.1
-    kb = box("keyboard", (0.28, 0.115, 0.008), (kx, ky, z + 0.006), alu, bevel=0.003, rot=(-0.05, 0, 0))
+    box("keyboard", (0.28, 0.115, 0.008), (kx, ky, z + 0.006), alu, bevel=0.003, rot=(-0.05, 0, 0))
     decal("keyboard_keys", 0.27, 0.105, (kx, ky, z + 0.0105), (-math.pi / 2 + 0.05, 0, math.pi), art.keyboard(0.27, 0.105))
-    box("trackpad", (0.16, 0.115, 0.005), (kx - 0.25, ky, z + 0.003), flat("trackpad_glass", (0.86, 0.86, 0.87), rough=0.25), bevel=0.003)
+    box("trackpad", (0.16, 0.115, 0.005), (kx + 0.24, ky, z + 0.003), flat("trackpad_glass", (0.86, 0.86, 0.87), rough=0.25), bevel=0.003)
+    mug(dx - 0.62, yc - 0.12, z, flat("mug_green", art.lin("#2c4a30"), rough=0.3))
+    # brass desk lamp, left corner
+    lx_, ly_ = dx - 0.6, -HY + 0.16
+    cyl("desk_lamp_base", 0.075, 0.08, 0.02, (lx_, ly_, z + 0.01), M_BRASS, seg=24)
+    cyl("desk_lamp_stem", 0.008, 0.008, 0.36, (lx_, ly_, z + 0.19), M_BRASS, seg=10)
+    box("desk_lamp_arm", (0.012, 0.2, 0.012), (lx_, ly_ + 0.1, z + 0.37), M_BRASS, bevel=0.002)
+    shade = flat("desk_lamp_shade", art.lin("#2c4a30"), rough=0.35, emit=(1.0, 0.55, 0.22), emit_strength=0.0)
+    cyl("desk_lamp_shade", 0.03, 0.08, 0.1, (lx_, ly_ + 0.2, z + 0.33), shade, seg=24, caps=False)
+    add_point("desk_lamp_light", (lx_, ly_ + 0.2, z + 0.3), (1.0, 0.66, 0.36), 6, 0.04)
 
-    # chair
-    cx, cy = dx - 0.12, yc + 0.62
+    # ---- the open notebook (the writing page)
+    group("notebook")
+    nx, ny, pw_, ph2 = dx + 0.38, yc + 0.02, 0.15, 0.21
+    cover = flat("notebook_cover", art.lin("#5a2e1c"), rough=0.55, bump=0.3, bump_scale=500)
+    box("notebook_cover", (2 * pw_ + 0.02, ph2 + 0.012, 0.004), (nx, ny, z + 0.002), cover, bevel=0.001, rot=(0, 0, 0.12))
+    nm = Euler((0, 0, 0.12)).to_matrix()
+    left = ["Things to write about", "", "- the fjord at dusk", "- every book on the shelf", "- tennis, and losing well", "- what case competitions", "   taught me", "", "- the piano, slowly"]
+    right = ["", "Start with a question.", "Write until it is answered,", "then cut the first", "paragraph.", "", ""]
+    for side, sgn, lines in (("left", -1, left), ("right", 1, right)):
+        c = Vector((nx, ny, z + 0.0045)) + nm @ Vector((sgn * (pw_ / 2 + 0.002), 0, 0))
+        box("notebook_pages_" + side, (pw_, ph2, 0.006), c, M_PAPER, bevel=0.001, rot=(0, sgn * -0.035, 0.12))
+        decal("notebook_page_" + side, pw_ - 0.004, ph2 - 0.004, c + Vector((0, 0, 0.0032 + pw_ / 2 * 0.035 * 0.5)), (-math.pi / 2, sgn * 0.035, math.pi + 0.12),
+              art.notebook_page(pw_ - 0.004, ph2 - 0.004, lines, seed=3 if side == "left" else 4, side=side), rough=0.85)
+    pen_c = Vector((nx, ny, z + 0.012)) + nm @ Vector((pw_ * 0.6, -0.02, 0))
+    cyl("pen", 0.005, 0.005, 0.14, pen_c, flat("pen_black", (0.02, 0.02, 0.025), rough=0.3), seg=12, rot=(math.pi / 2, 0, 0.12 + 0.4))
+    cyl("pen_cap", 0.0055, 0.0055, 0.03, pen_c + Euler((0, 0, 0.52)).to_matrix() @ Vector((0, 0.06, 0)), M_BRASS, seg=12, rot=(math.pi / 2, 0, 0.12 + 0.4))
+
+    # ---- the chair at the desk
+    group("desk")
+    cx, cy = dx - 0.14, yc + 0.62
     rz = 0.25
     rm = Euler((0, 0, rz)).to_matrix()
 
@@ -834,6 +898,38 @@ def build_desk():
         box("chair_leg_b", (0.035, 0.035, 0.95), cp((sx * 0.19, 0.19, 0.475)), M_OAK("z"), rot=(0, 0, rz))
     for zz2 in (0.66, 0.78, 0.9):
         box("chair_slat", (0.38, 0.018, 0.06), cp((0, 0.19, zz2)), M_OAK("x"), rot=(0, 0, rz))
+
+    # ---- certificates and prints above the desk
+    group("awards")
+    wy = -HY + 0.012
+    seal = (138, 100, 18)
+    frame("cert_marriott", 0.36, 0.28, (dx - 0.5, wy, 1.6), SOUTH_WALL, M_WALNUT("x"), M_WHITE, border=0.025,
+          picture=lambda w, h: art.certificate(w, h, ["MARRIOTT SCHOOL OF BUSINESS", "First Place", "Marriott Case Competition", "2025"], seal))
+    frame("cert_ballard", 0.36, 0.28, (dx + 0.5, wy, 1.6), SOUTH_WALL, M_WALNUT("x"), M_WHITE, border=0.025,
+          picture=lambda w, h: art.certificate(w, h, ["BALLARD CENTER", "Third Place", "Ballard Center Case Competition", "2025"], seal))
+    frame("print_wasatch", 0.4, 0.54, (dx, wy, 1.78), SOUTH_WALL, M_OAK("x"), M_WHITE, border=0.04,
+          picture=lambda w, h: art.ridge_poster(w, h))
+    frame("print_court", 0.24, 0.18, (dx - 0.5, wy, 2.0), SOUTH_WALL, M_BLACK, M_WHITE, border=0.02, picture=lambda w, h: art.court_print(w, h))
+    frame("print_shapes", 0.24, 0.18, (dx + 0.5, wy, 2.0), SOUTH_WALL, M_BLACK, M_WHITE, border=0.02, picture=lambda w, h: art.shapes_print(w, h))
+    for x_ in (dx - 0.5, dx + 0.5, dx):
+        sphere("picture_nail", 0.005, (x_, -HY + 0.004, 2.14 if x_ != dx else 2.07), M_BRASS, seg=8)
+
+    # ---- a wall calendar beside the desk (the calendar page)
+    group("calendar")
+    import datetime as _dt
+    today = _dt.date.today()
+    month_file = ("jan feb mar apr may jun jul aug sep oct nov dec").split()[today.month - 1]
+    site_root = os.path.normpath(os.path.join(HERE, "..", ".."))
+    cal_w, cal_h, cal_x, cal_top = 0.34, 0.48, dx - 1.12, 1.82
+    box("calendar_board", (cal_w + 0.01, 0.004, cal_h + 0.006), (cal_x, -HY + 0.004, cal_top - cal_h / 2), flat("calendar_card", (0.8, 0.78, 0.72), rough=0.8), bevel=0.001)
+    decal("calendar_page", cal_w, cal_h, (cal_x, -HY + 0.0075, cal_top - cal_h / 2), SOUTH_WALL,
+          art.wall_calendar(cal_w, cal_h, os.path.join(site_root, "public", "calendar", "webb", month_file + ".jpg"), today.year, today.month), rough=0.7)
+    box("calendar_binding", (cal_w + 0.02, 0.012, 0.022), (cal_x, -HY + 0.01, cal_top + 0.008), flat("binding_green", art.lin("#1b2e1e"), rough=0.5), bevel=0.003)
+    for k in range(9):
+        cyl("calendar_ring", 0.0045, 0.0045, 0.004, (cal_x - cal_w / 2 + 0.03 + k * (cal_w - 0.06) / 8, -HY + 0.017, cal_top + 0.008), M_BRASS, seg=10, rot=(math.pi / 2, 0, 0))
+    hang = [Vector((cal_x - 0.1, -HY + 0.012, cal_top + 0.02)), Vector((cal_x, -HY + 0.008, cal_top + 0.12)), Vector((cal_x + 0.1, -HY + 0.012, cal_top + 0.02))]
+    tube("calendar_string", hang, [0.0018] * 3, flat("cord_white", (0.85, 0.85, 0.82), rough=0.9), seg=6)
+    sphere("calendar_nail", 0.006, (cal_x, -HY + 0.006, cal_top + 0.12), M_IRON, seg=10)
 
 
 # ----------------------------------------------------------------------------- soft shapes: clothes and shoes
@@ -1293,17 +1389,21 @@ def build_west():
     box("door_case_l", (0.03, cw, dz), (x + 0.015, dy0 - cw / 2, dz / 2), M_TRIM)
     box("door_case_r", (0.03, cw, dz), (x + 0.015, dy1 + cw / 2, dz / 2), M_TRIM)
     box("door_case_top", (0.03, dy1 - dy0 + 2 * cw, cw), (x + 0.015, dyc, dz + cw / 2), M_TRIM)
-    dm = wood("door_wood", (0.16, 0.08, 0.04), (0.34, 0.19, 0.10), "z", rough=0.4)
-    box("door_slab", (0.04, dy1 - dy0, dz), (x + 0.012, dyc, dz / 2), dm)
-    pw = (dy1 - dy0 - 0.3) / 2
-    for r_, (pz, ph) in enumerate([(0.2, 0.55), (0.87, 0.6), (1.59, 0.32)]):
-        for c in (-1, 1):
-            box("door_panel", (0.014, pw, ph), (x + 0.036, dyc + c * (pw / 2 + 0.045), pz + ph / 2), dm, bevel=0.01)
-    cyl("door_rose", 0.03, 0.03, 0.008, (x + 0.038, dy1 - 0.08, 1.0), M_BRASS, rot=(0, math.pi / 2, 0))
-    cyl("door_neck", 0.01, 0.01, 0.05, (x + 0.06, dy1 - 0.08, 1.0), M_BRASS, rot=(0, math.pi / 2, 0))
-    sphere("door_knob", 0.03, (x + 0.09, dy1 - 0.08, 1.0), M_BRASS, scale=(0.75, 1, 1))
-    box("light_switch", (0.006, 0.075, 0.12), (x + 0.004, dy1 + 0.22, 1.2), M_TRIM, bevel=0.003)
-    box("switch_toggle", (0.012, 0.012, 0.03), (x + 0.01, dy1 + 0.22, 1.205), M_TRIM, bevel=0.002)
+    dm = wood("door_wood", (0.20, 0.08, 0.05), (0.38, 0.18, 0.11), "z", rough=0.55)
+    span = dy1 - dy0
+    for k in range(5):                                  # five vertical planks
+        w_ = span / 5
+        box("door_plank", (0.04, w_ - 0.004, dz), (x + 0.012, dy0 + w_ * (k + 0.5), dz / 2), dm, bevel=0.004)
+    for bz in (0.3, 1.75):                              # battens and a brace on the inside face
+        box("door_batten", (0.025, span - 0.08, 0.12), (x + 0.045, dyc, bz), dm, bevel=0.006)
+    brace = math.atan2(1.75 - 0.3 - 0.12, span - 0.2)
+    box("door_brace", (0.025, math.hypot(span - 0.2, 1.75 - 0.3 - 0.12), 0.1), (x + 0.045, dyc, (0.3 + 1.75) / 2), dm, bevel=0.006, rot=(brace, 0, 0))
+    for hz in (0.3, 1.75):                              # strap hinges on the hinge side
+        box("door_strap", (0.006, 0.42, 0.035), (x + 0.06, dy0 + 0.21, hz), M_IRON, bevel=0.002)
+        cyl("door_pintle", 0.012, 0.012, 0.09, (x + 0.03, dy0 + 0.01, hz), M_IRON, seg=10)
+    box("door_latch_bar", (0.01, 0.2, 0.02), (x + 0.062, dy1 - 0.14, 1.05), M_IRON, bevel=0.003)
+    box("door_latch_keeper", (0.03, 0.03, 0.04), (x + 0.05, dy1 + 0.03, 1.05), M_IRON, bevel=0.004)
+    cyl("door_pull_ring", 0.035, 0.035, 0.006, (x + 0.065, dy1 - 0.11, 0.95), M_IRON, seg=20, rot=(0, math.pi / 2, 0), caps=False)
     # leaning floor mirror
     group("mirror")
     my, mw, mh, lean = -0.08, 0.62, 1.72, 0.11
@@ -1510,7 +1610,7 @@ try:
     scene.view_settings.look = "AgX - Medium High Contrast"
 except TypeError:
     pass
-scene.view_settings.exposure = 1.1
+scene.view_settings.exposure = 1.35
 
 os.makedirs(args.out, exist_ok=True)
 if args.blend:

@@ -9,6 +9,10 @@ export interface Hotspot {
   /** Where the camera goes when the object is open, in Blender axes (x east, y north, z up). */
   eye: [number, number, number];
   look: [number, number, number];
+  /** Leave the room for this page once the camera has arrived. */
+  href?: string;
+  /** The panel runs along the bottom of the screen, so the picture does not shift aside. */
+  wide?: boolean;
 }
 
 interface Manifest {
@@ -64,7 +68,7 @@ export function startRoom(root: HTMLElement, base: string, hotspots: Hotspot[]) 
     panels.forEach((el) => { el.hidden = !open || el.dataset.panel !== open.group; });
     root.dataset.open = open ? open.group : '';
     zoomT = 1;
-    shiftT = open && root.clientWidth > 767 ? Math.min(420, root.clientWidth) / 2 : 0;
+    shiftT = open && !open.wide && !open.href && root.clientWidth > 767 ? Math.min(420, root.clientWidth) / 2 : 0;
     if (snap || reduceMotion) shift = shiftT;
     needsFrame = true;
   }
@@ -81,6 +85,7 @@ export function startRoom(root: HTMLElement, base: string, hotspots: Hotspot[]) 
     if (!h) return;
     open = h;
     aim();
+    if (h.href) { setTimeout(() => location.assign(h.href!), reduceMotion ? 0 : 900); return; }
     const panel = panels.find((el) => el.dataset.panel === group);
     panel?.querySelector<HTMLElement>('[data-close]')?.focus({ preventScroll: true });
   }
@@ -292,6 +297,7 @@ export function startRoom(root: HTMLElement, base: string, hotspots: Hotspot[]) 
   canvas.addEventListener('pointercancel', (e) => { pointers.delete(e.pointerId); pinch0 = 0; down = null; });
 
   addEventListener('keydown', (e) => {
+    if ((e.target as HTMLElement | null)?.closest?.('[data-shelf]') && e.key !== 'Escape') return;
     if (e.key === 'Escape') close();
     else if (e.key === 'ArrowRight') turn(1);
     else if (e.key === 'ArrowLeft') turn(-1);
@@ -301,6 +307,32 @@ export function startRoom(root: HTMLElement, base: string, hotspots: Hotspot[]) 
     const h = hotspots.find((x) => x.group === b.dataset.open);
     if (h) { open = null; openGroup(h.group); }
   }));
+
+  // ---- the bookshelf: browse the spines, pick one to read its title
+  const shelf = root.querySelector<HTMLElement>('[data-shelf]');
+  const caption = root.querySelector<HTMLElement>('[data-shelf-caption]');
+  if (shelf && caption) {
+    const show = (b: HTMLElement) => {
+      shelf.querySelectorAll('.spine[aria-pressed="true"]').forEach((x) => x.setAttribute('aria-pressed', 'false'));
+      b.setAttribute('aria-pressed', 'true');
+      const t = document.createElement('b');
+      t.textContent = b.dataset.title ?? '';
+      const a = document.createElement('span');
+      a.textContent = b.dataset.author ?? '';
+      caption.replaceChildren(t, a);
+    };
+    shelf.querySelectorAll<HTMLElement>('.spine').forEach((b) => {
+      b.addEventListener('click', () => show(b));
+      b.addEventListener('focus', () => show(b));
+      b.addEventListener('pointerenter', () => show(b));
+    });
+    root.querySelectorAll<HTMLElement>('[data-shelf-step]').forEach((b) => b.addEventListener('click', () => {
+      shelf.scrollBy({ left: Number(b.dataset.shelfStep) * shelf.clientWidth * 0.8, behavior: reduceMotion ? 'auto' : 'smooth' });
+    }));
+    shelf.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { shelf.scrollLeft += e.deltaY; e.preventDefault(); }
+    }, { passive: false });
+  }
 
   // ---- frame loop: only draws while something moves
   let needsFrame = true;

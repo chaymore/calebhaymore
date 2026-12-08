@@ -626,3 +626,58 @@ def ocarina_paint(w, h):
     d.text((W * 0.62, H * 0.25), "萬", font=f, fill=(30, 30, 30), anchor="mm")
     d.text((W * 0.66, H * 0.45), "文红", font=cjk(W * 0.1), fill=(30, 30, 30), anchor="mm")
     return _save(img, key)
+
+
+def wall_calendar(w, h, photo_path, year, month):
+    """A wall calendar page: a photo on top, the month's grid below, like the one on /calendar."""
+    import calendar as _cal
+    key = f"wallcal{photo_path}{year}{month}{w}{h}"
+    W, H = int(w * 2400), int(h * 2400)
+    img = Image.new("RGB", (W, H), (250, 248, 242))
+    d = ImageDraw.Draw(img)
+    m = int(W * 0.05)
+    ph = int((W - 2 * m) * 11 / 16)
+    pic = Image.open(photo_path).convert("RGB").resize((W - 2 * m, ph), Image.LANCZOS)
+    img.paste(pic, (m, m))
+    name = _cal.month_name[month]
+    y0 = m + ph + int(H * 0.025)
+    f = _fit(d, f"{name} {year}", "garamond", W * 0.7, H * 0.06)
+    d.text((W / 2, y0 + H * 0.035), f"{name} {year}", font=f, fill=(44, 74, 48), anchor="mm")
+    d.line([m, y0 + H * 0.075, W - m, y0 + H * 0.075], fill=(217, 166, 46), width=max(1, W // 300))
+    gy = y0 + H * 0.09
+    cw, chh = (W - 2 * m) / 7, (H - m - gy - H * 0.03) / 7
+    fs = _fit(d, "WED", "oswald", cw * 0.6, chh * 0.4)
+    for i, dn in enumerate(("SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT")):
+        d.text((m + cw * (i + 0.5), gy + chh * 0.5), dn, font=fs, fill=(86, 98, 79), anchor="mm")
+    fd = _fit(d, "28", "garamond", cw * 0.4, chh * 0.42)
+    weeks = _cal.Calendar(firstweekday=6).monthdayscalendar(year, month)
+    for r, wk in enumerate(weeks):
+        for c, day in enumerate(wk):
+            x0, yy = m + cw * c, gy + chh * (r + 1)
+            d.rectangle([x0, yy, x0 + cw, yy + chh], outline=(214, 217, 207), width=1)
+            if day:
+                d.text((x0 + cw - cw * 0.12, yy + chh * 0.08), str(day), font=fd, fill=(22, 36, 24), anchor="ra")
+    return _save(_wear(img, key, 0.25), key)
+
+
+def notebook_page(w, h, lines, seed=0, side="left"):
+    """One page of an open notebook: ruled, with a few lines of handwriting."""
+    key = f"nbpage{lines}{w}{h}{seed}{side}"
+    W, H = int(w * 3000), int(h * 3000)
+    img = Image.new("RGB", (W, H), (244, 238, 222))
+    d = ImageDraw.Draw(img)
+    step = H / 24
+    for k in range(3, 24):
+        d.line([0, step * k, W, step * k], fill=(176, 190, 206), width=max(1, W // 500))
+    gutter = (0, int(W * 0.06)) if side == "right" else (int(W * 0.94), W)
+    for i in range(gutter[0], gutter[1]):          # a little shadow toward the spine
+        t = (i - gutter[0]) / max(1, gutter[1] - gutter[0])
+        a = t if side == "left" else 1 - t
+        d.line([i, 0, i, H], fill=tuple(int(c * (1 - 0.18 * a)) for c in (244, 238, 222)))
+    r = random.Random(seed)
+    for i, ln in enumerate(lines):
+        if not ln:
+            continue
+        f = font("script", step * 0.85)
+        d.text((W * 0.1 + r.uniform(-4, 4), step * (3 + i) - step * 0.12), ln, font=f, fill=(30, 40, 78), anchor="ls")
+    return _save(_wear(img, key, 0.2), key)
