@@ -245,8 +245,9 @@ export const eyeFragment = /* glsl */ `
 // Recessed, dotted mouth interior revealed when the lower lip separates:
 // a pale band of upper teeth under the lip and a lighter tongue at the bottom.
 export const cavityVertex = /* glsl */ `
-  uniform vec3 mouth; uniform vec3 mouthCenter; uniform vec4 mouthScan; uniform float pixelRatio; uniform float pointScale;
+  uniform vec3 mouth; uniform vec3 mouthCenter; uniform vec4 mouthScan; uniform float pixelRatio; uniform float pointScale; uniform float cavitySolid;
   varying float keep;
+  varying float part;
   void main(){
     float width=mouthScan.z*.68*(1.-mouth.y*.18+mouth.z*.12);
     float lens=sqrt(max(0.,1.-position.x*position.x));
@@ -258,15 +259,23 @@ export const cavityVertex = /* glsl */ `
     float teeth=step(.5,n)*step(n,.86)*step(across,.6)*step(.25,mouth.x);
     float tongue=step(n,-.45)*step(.55,noise);
     keep=1.-max(teeth,tongue);
+    part=teeth>.5?1.:step(n,-.62)*2.;
     // Slightly larger than the opening so the dark interior reaches the lip edge.
     vec3 p=vec3(mouthCenter.x+position.x*width*1.08,mouthCenter.y-.0275*mouth.x+v*(.004+.0355*mouth.x)*1.12,mouthCenter.z-.032-.038*(1.-position.z));
     gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
-    gl_PointSize=1.3*pixelRatio*pointScale;
+    gl_PointSize=mix(1.3,3.,cavitySolid)*pixelRatio*pointScale;
   }
 `;
+// Dots: black stipples leave the teeth and tongue as white gaps.
+// Solid styles: pale teeth and a darker tongue over a dark backdrop, in each style's own colours.
 export const cavityFragment = /* glsl */ `
-  uniform vec3 mouth; varying float keep;
-  void main(){if(mouth.x<.03||keep<.5||length(gl_PointCoord-.5)>.48)discard;gl_FragColor=vec4(0.,0.,0.,1.);}
+  uniform vec3 mouth; uniform float cavitySolid; uniform vec3 cavityTeeth; uniform vec3 cavityTongue; varying float keep; varying float part;
+  void main(){
+    if(mouth.x<.03||length(gl_PointCoord-.5)>.48)discard;
+    if(cavitySolid<.5){if(keep<.5)discard;gl_FragColor=vec4(0.,0.,0.,1.);return;}
+    if(part<.5)discard;
+    gl_FragColor=vec4(part<1.5?cavityTeeth:cavityTongue,1.);
+  }
 `;
 
 // White backdrop behind the mouth interior so the far side of the head never shows through.
@@ -280,8 +289,8 @@ export const cavityBackVertex = /* glsl */ `
   }
 `;
 export const cavityBackFragment = /* glsl */ `
-  uniform vec3 mouth;
-  void main(){if(mouth.x<.03)discard;gl_FragColor=vec4(1.);}
+  uniform vec3 mouth; uniform vec3 cavityBack;
+  void main(){if(mouth.x<.03)discard;gl_FragColor=vec4(cavityBack,1.);}
 `;
 
 // The occluding surface's coarse triangles stretch across the lips when the jaw opens.

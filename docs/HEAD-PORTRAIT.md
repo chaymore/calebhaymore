@@ -17,6 +17,23 @@ The source mesh and color texture remain outside the public website. Public geom
 
 The jaw hinges near the ears, so the chin swings down and back while the cheeks stretch with it; the lips add their own small shaping. A shared analytic lens-shaped opening in the visible points and depth surface reveals a recessed stippled mouth interior, with a pale band of upper teeth and a lighter tongue, over a white backdrop that hides the far side of the head. Each eye is a modeled eyeball with a stippled iris and pupil, clipped by analytic lids. The eyes look straight ahead, and glance for a few seconds at wherever the visitor clicks. Inside the open lids the scan's eye becomes pale sclera; a blink slides the upper lid down and turns that area into lid skin. This is a stylized rig, not a full anatomical facial model. See [voice integration](PORTRAIT-VOICE.md). Floating page navigation is deferred.
 
+## Other styles
+
+The same scan can be drawn four ways. `/portrait-lab` shows them side by side; any of them opens on the home page with `?style=`:
+
+| Style | Draws | Assets |
+| --- | --- | --- |
+| `dots` (default) | The stipples described above | `bust.json`, `bust-points.bin`, `bust-surface.bin` |
+| `plaster` | The scan's shape as a cast bust: warm white, soft key light, sky fill, baked ambient occlusion | `head-mesh.json`, `head-mesh.bin` |
+| `ink` | Pen hatching in head space, so the lines stay on the skin as the head turns. Darker areas add more line directions; hair keeps its darkness from texture luminance. Line spacing follows screen pixels. | `head-mesh.*` |
+| `photo` | The scan's own colour texture, with only a little added modelling | `head-mesh.*`, `head-texture.jpg` |
+
+The solid styles use the same jaw, lip, and brow deformation and the same mouth opening as the stipples, so every style talks. Plaster and photo keep the scan's own eyes; dots and ink draw the modeled irises. Plaster and photo draw a solid mouth interior (teeth, tongue, dark backdrop); the colours are per-style uniforms.
+
+The solid mesh is built by `scripts/prepare-head-mesh.py` from the same crop as the stipples. It closes the opening left by the crown fin and a thin slit at the back of the head with patches fitted to the scalp, and smooths the scan's lumpy hair (shape and lighting) plus light noise on the skin. Known limits: the patch at the back of the head is one flat hair colour in the photo style, and hair lighting in plaster is a smoothed approximation of the scan.
+
+`head-texture.jpg` is a photograph of Caleb's face (4096 px). It is published only with the photo style.
+
 ## Mouth calibration
 
 The mouth is placed from `MOUTH_FIT` in `src/scripts/portrait-mouth.ts`: the scan's lip line (center, half width to the corners, slope), the x it is moved to (under the nose), and the modeled upper and lower lip heights. The shader levels and recenters the scan's lips onto that frame, draws the lips with the scan's own stipples, and sizes the opening to 68% of the lip width.

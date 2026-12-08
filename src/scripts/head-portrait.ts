@@ -4,6 +4,8 @@ import { pointVertex, pointFragment, surfaceVertex, surfaceFragment, eyeVertex, 
 import { portraitTurn } from './portrait-turn.ts';
 import { createFaceMotion } from './portrait-face.ts';
 import { parseMouthFit, mountMouthTuner, type MouthFit } from './portrait-mouth.ts';
+import { meshVertex, meshFragment, parseStyle, STYLE_CODE, type PortraitStyle } from './portrait-styles.ts';
+import { decodeHeadMesh, type HeadMeshMeta } from './portrait-mesh.ts';
 
 export interface PortraitAPI {
   setMouth(shape: Partial<MouthShape>): void;
@@ -14,7 +16,17 @@ export interface PortraitAPI {
 }
 declare global { interface Window { calebPortrait?: PortraitAPI } }
 
-export async function initHeadPortrait(root: HTMLElement) {
+export interface PortraitOptions {
+  /** How to draw the head. Defaults to the root's data-style, then ?style=, then dots. */
+  style?: PortraitStyle;
+  /** Expose the API as window.calebPortrait for the chat. Turn off when a page shows several portraits. */
+  global?: boolean;
+}
+
+export async function initHeadPortrait(root: HTMLElement, options: PortraitOptions = {}): Promise<PortraitAPI | undefined> {
+  const style = options.style ?? parseStyle(root.dataset.style ?? new URLSearchParams(location.search).get('style'));
+  const solid = style !== 'dots';
+  root.dataset.style = style;
   const canvas = root.querySelector('canvas')!;
   const status = root.querySelector<HTMLElement>('[data-load-status]')!;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -31,7 +43,7 @@ export async function initHeadPortrait(root: HTMLElement) {
   const dispose = () => {
     events.abort(); cancelAnimationFrame(frame); observer?.disconnect(); attentionObserver?.disconnect();
     speech.dispose(); disposable.forEach(item => item.dispose());
-    renderer?.dispose(); delete window.calebPortrait;
+    renderer?.dispose(); if(options.global!==false) delete window.calebPortrait;
   };
   const on = <K extends keyof HTMLElementEventMap>(target: HTMLElement, name: K, handler: (event: HTMLElementEventMap[K]) => void) => target.addEventListener(name, handler, {signal:events.signal});
   addEventListener('pagehide', e => { if(!e.persisted) dispose(); else speech.disconnect(); }, {signal:events.signal});
@@ -39,26 +51,41 @@ export async function initHeadPortrait(root: HTMLElement) {
     renderer = new THREE.WebGLRenderer({canvas, antialias:true, preserveDrawingBuffer:import.meta.env.DEV});
     renderer.setClearColor(0xffffff);
     renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-    const responses = await Promise.all(['/head/bust.json','/head/bust-points.bin','/head/bust-surface.bin'].map(url => fetch(`${url}?revision=head-scan-2026-12`,{signal:events.signal})));
-    if(responses.some(response => !response.ok)) throw new Error('Portrait asset unavailable');
-    const [meta, pointBuffer, surfaceBuffer] = await Promise.all([responses[0].json(), responses[1].arrayBuffer(), responses[2].arrayBuffer()]);
-    if(meta.version !== 2 || pointBuffer.byteLength !== meta.count*14 || surfaceBuffer.byteLength%18 !== 0) throw new Error('Invalid portrait data');
-    const packed = new Int16Array(pointBuffer);
-    const decoded = new Float32Array(packed.length);
-    for(let i=0;i<packed.length;i++) decoded[i]=packed[i]/(i%7<3 ? 8192 : 32767);
-    const interleaved = new THREE.InterleavedBuffer(decoded,7);
-    const geometry = new THREE.BufferGeometry(); disposable.push(geometry);
-    geometry.setAttribute('position',new THREE.InterleavedBufferAttribute(interleaved,3,0));
-    geometry.setAttribute('normal',new THREE.InterleavedBufferAttribute(interleaved,3,3));
-    geometry.setAttribute('shade',new THREE.InterleavedBufferAttribute(interleaved,1,6));
-    geometry.setAttribute('seed',new THREE.BufferAttribute(Float32Array.from({length:meta.count},(_,i)=>(i*0.61803398875)%1),1));
-    const surfaceGeometry = new THREE.BufferGeometry(); disposable.push(surfaceGeometry);
-    surfaceGeometry.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(new Int16Array(surfaceBuffer),v=>v/8192),3));
+    const revision='?revision=head-scan-2026-12';
+    const get=(url:string)=>fetch(url+revision,{signal:events.signal}).then(response=>{if(!response.ok)throw new Error('Portrait asset unavailable');return response;});
+    const meta=await (await get('/head/bust.json')).json();
+    if(meta.version !== 2) throw new Error('Invalid portrait data');
+    // Dots: the stippled points plus an invisible depth surface. Solid styles: the shaded scan mesh.
+    let geometry:THREE.BufferGeometry|undefined, surfaceGeometry:THREE.BufferGeometry|undefined, meshGeometry:THREE.BufferGeometry|undefined, photo:THREE.Texture|undefined;
+    if(!solid){
+      const [pointBuffer, surfaceBuffer] = await Promise.all([get('/head/bust-points.bin').then(r=>r.arrayBuffer()), get('/head/bust-surface.bin').then(r=>r.arrayBuffer())]);
+      if(pointBuffer.byteLength !== meta.count*14 || surfaceBuffer.byteLength%18 !== 0) throw new Error('Invalid portrait data');
+      const packed = new Int16Array(pointBuffer);
+      const decoded = new Float32Array(packed.length);
+      for(let i=0;i<packed.length;i++) decoded[i]=packed[i]/(i%7<3 ? 8192 : 32767);
+      const interleaved = new THREE.InterleavedBuffer(decoded,7);
+      geometry = new THREE.BufferGeometry(); disposable.push(geometry);
+      geometry.setAttribute('position',new THREE.InterleavedBufferAttribute(interleaved,3,0));
+      geometry.setAttribute('normal',new THREE.InterleavedBufferAttribute(interleaved,3,3));
+      geometry.setAttribute('shade',new THREE.InterleavedBufferAttribute(interleaved,1,6));
+      geometry.setAttribute('seed',new THREE.BufferAttribute(Float32Array.from({length:meta.count},(_,i)=>(i*0.61803398875)%1),1));
+      surfaceGeometry = new THREE.BufferGeometry(); disposable.push(surfaceGeometry);
+      surfaceGeometry.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(new Int16Array(surfaceBuffer),v=>v/8192),3));
+    }else{
+      const [meshMeta, meshBuffer] = await Promise.all([get('/head/head-mesh.json').then(r=>r.json() as Promise<HeadMeshMeta>), get('/head/head-mesh.bin').then(r=>r.arrayBuffer())]);
+      meshGeometry = decodeHeadMesh(meshBuffer, meshMeta); disposable.push(meshGeometry);
+      if(style==='photo'){
+        photo = await new THREE.TextureLoader().loadAsync('/head/head-texture.jpg'+revision);
+        photo.anisotropy = renderer.capabilities.getMaxAnisotropy(); disposable.push(photo);
+      }
+    }
     const atlas = document.createElement('canvas'); atlas.width=512; atlas.height=64;
     const ctx=atlas.getContext('2d')!; ctx.fillStyle='#fff';ctx.font='48px monospace';ctx.textAlign='center';ctx.textBaseline='middle';
     ['.',':','-','+','=','*','#','@'].forEach((glyph,i)=>ctx.fillText(glyph,i*64+32,33));
     const glyphs=new THREE.CanvasTexture(atlas); disposable.push(glyphs);
-    const uniforms={mouth:{value:new THREE.Vector3()},mouthCenter:{value:new THREE.Vector3(...meta.mouth)},mouthScan:{value:new THREE.Vector4()},mouthTune:{value:new THREE.Vector4()},pixelRatio:{value:renderer.getPixelRatio()},pointScale:{value:1},ascii:{value:0},glyphs:{value:glyphs},blink:{value:0},brow:{value:0},gaze:{value:new THREE.Vector2()}};
+    const uniforms={mouth:{value:new THREE.Vector3()},mouthCenter:{value:new THREE.Vector3(...meta.mouth)},mouthScan:{value:new THREE.Vector4()},mouthTune:{value:new THREE.Vector4()},pixelRatio:{value:renderer.getPixelRatio()},pointScale:{value:1},ascii:{value:0},glyphs:{value:glyphs},blink:{value:0},brow:{value:0},gaze:{value:new THREE.Vector2()},
+      style:{value:STYLE_CODE[style]},map:{value:photo ?? null},cavitySolid:{value:style==='plaster'||style==='photo'?1:0},cavityBack:{value:new THREE.Color(style==='photo'?0x2a1414:style==='plaster'?0x57524c:0xffffff)},
+      cavityTeeth:{value:new THREE.Color(style==='photo'?0xd8d2c6:0xd9d5ce)},cavityTongue:{value:new THREE.Color(style==='photo'?0x7a3f3d:0x8c867e)}};
     const tuning=new URLSearchParams(location.search).has('mouth');
     const applyMouth=(fit:MouthFit,raw=false)=>{
       uniforms.mouthScan.value.set(fit.cx,fit.cy,fit.halfWidth,fit.slope);
@@ -67,15 +94,21 @@ export async function initHeadPortrait(root: HTMLElement) {
     };
     const mouthFit=parseMouthFit(new URLSearchParams(location.search).get('mouth'));
     applyMouth(mouthFit);
-    const material=new THREE.ShaderMaterial({uniforms,vertexShader:pointVertex,fragmentShader:pointFragment}); disposable.push(material);
-    const depthMaterial=new THREE.ShaderMaterial({uniforms,vertexShader:surfaceVertex,fragmentShader:surfaceFragment,colorWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:2}); disposable.push(depthMaterial);
     // bust carries the drag/idle turn; pose adds speech nods and tilts around the neck.
     const neck=new THREE.Vector3(.05,-.75,-.1);
     const bust=new THREE.Group(),pose=new THREE.Group(),head=new THREE.Group();
     pose.position.copy(neck);head.position.copy(neck).negate();
     bust.add(pose);pose.add(head);
-    const surface=new THREE.Mesh(surfaceGeometry,depthMaterial);surface.renderOrder=-1;
-    head.add(surface,new THREE.Points(geometry,material));
+    if(geometry&&surfaceGeometry){
+      const material=new THREE.ShaderMaterial({uniforms,vertexShader:pointVertex,fragmentShader:pointFragment}); disposable.push(material);
+      const depthMaterial=new THREE.ShaderMaterial({uniforms,vertexShader:surfaceVertex,fragmentShader:surfaceFragment,colorWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:2}); disposable.push(depthMaterial);
+      const surface=new THREE.Mesh(surfaceGeometry,depthMaterial);surface.renderOrder=-1;
+      head.add(surface,new THREE.Points(geometry,material));
+    }
+    if(meshGeometry){
+      const meshMaterial=new THREE.ShaderMaterial({uniforms,vertexShader:meshVertex,fragmentShader:meshFragment,side:THREE.DoubleSide}); disposable.push(meshMaterial);
+      head.add(new THREE.Mesh(meshGeometry,meshMaterial));
+    }
     // Modeled irises: sunflower-sampled unit disks, one per eye.
     const irisDots=130,eyeDisk:number[]=[],eyeSide:number[]=[],eyeSeed:number[]=[];
     for(let side=0;side<2;side++)for(let i=0;i<irisDots;i++){
@@ -89,7 +122,8 @@ export async function initHeadPortrait(root: HTMLElement) {
     eyeGeometry.setAttribute('seed',new THREE.Float32BufferAttribute(eyeSeed,1));
     const eyeMaterial=new THREE.ShaderMaterial({uniforms,vertexShader:eyeVertex,fragmentShader:eyeFragment});disposable.push(eyeMaterial);
     const eyes=new THREE.Points(eyeGeometry,eyeMaterial);eyes.frustumCulled=false;
-    head.add(eyes);
+    // The plaster and photo styles keep the scan's own eyes; dots and ink draw modeled irises.
+    if(style==='dots'||style==='ink')head.add(eyes);
     // A recessed, dotted mouth interior is revealed when the real lower lip separates.
     const cavityPositions:number[]=[];
     for(let i=0;i<1800;i++) {
@@ -174,7 +208,7 @@ export async function initHeadPortrait(root: HTMLElement) {
         setOpen:open=>{speech.setMouth({open,round:0,wide:.15});}});
       observer?.disconnect();observer=new ResizeObserver(()=>{resize();tuner.place();});observer.observe(root);
     }
-    window.calebPortrait=api;window.dispatchEvent(new CustomEvent('portrait:ready',{detail:api}));
+    if(options.global!==false){window.calebPortrait=api;window.dispatchEvent(new CustomEvent('portrait:ready',{detail:api}));}
     let previous=performance.now();const started=previous;let lastSpeech=-Infinity;
     const animate=(time:number)=>{
       const dt=Math.min((time-previous)/1000,.05);previous=time;
@@ -210,9 +244,10 @@ export async function initHeadPortrait(root: HTMLElement) {
     };
     if(import.meta.env.DEV)Object.assign((window as any).__portraitDebug,{animate,render,lookTarget,head});
     resize();frame=requestAnimationFrame(animate);
+    return api;
   }catch(error){
     if(events.signal.aborted)return;
     dispose();status.hidden=false;status.textContent='The portrait couldn’t load. Please refresh to try again.';
-    root.querySelector<HTMLElement>('.portrait-controls')!.hidden=true;console.error(error);
+    const controls=root.querySelector<HTMLElement>('.portrait-controls');if(controls)controls.hidden=true;console.error(error);
   }
 }

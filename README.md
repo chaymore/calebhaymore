@@ -42,6 +42,7 @@ See [`docs/portrait-qa.md`](docs/portrait-qa.md) for deployment, privacy, and ma
 
 - `src/components/HeadPortrait.astro` — portrait and Q&A interface
 - `src/scripts/head-portrait.ts` — Three.js portrait runtime
+- `src/scripts/portrait-styles.ts`, `src/scripts/portrait-mesh.ts`, `src/pages/portrait-lab.astro` — plaster, ink, and photo styles and the side-by-side comparison page
 - `src/scripts/portrait-chat.ts` — streamed chat, browser speech input, and generated speech client
 - `src/scripts/portrait-speech-input.ts` — Web Speech API session; no microphone stream and no mouth analysis
 - `portrait-worker/src/index.ts` — API, retrieval, rate limiting, generation, and speech

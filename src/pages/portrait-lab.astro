@@ -1,0 +1,71 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { PORTRAIT_STYLES } from '../scripts/portrait-styles';
+
+// Side-by-side comparison of the portrait styles. Not linked from the site.
+const labels: Record<string, [string, string]> = {
+  dots: ['Dots', 'Current stippled portrait'],
+  plaster: ['Plaster', 'The scan’s shape as a cast bust'],
+  ink: ['Ink', 'Pen hatching that follows the surface'],
+  photo: ['Photo', 'The scan’s own colour texture'],
+};
+---
+<Layout minimal bodyClass="portrait-lab-page" robots="noindex" title="Caleb Haymore | Portrait styles" description="Compare portrait rendering styles.">
+  <main class="lab">
+    <header>
+      <a href="/">Caleb Haymore</a>
+      <h1>Portrait styles</h1>
+      <button type="button" data-talk aria-pressed="false">Talk</button>
+    </header>
+    <div class="grid">
+      {PORTRAIT_STYLES.map(style => (
+        <section class="cell" data-style={style} aria-label={`${labels[style][0]} portrait`}>
+          <canvas tabindex="0" aria-label={`${labels[style][0]}: Caleb’s head. Drag or use the arrow keys to rotate.`}></canvas>
+          <p class="status" data-load-status role="status">Loading…</p>
+          <p class="label"><strong>{labels[style][0]}</strong> {labels[style][1]} · <a href={`/?style=${style}`}>open on home page</a></p>
+        </section>
+      ))}
+    </div>
+  </main>
+</Layout>
+<style is:global>
+  body.portrait-lab-page { margin: 0; background: #fff; }
+  .lab { min-height: 100svh; display: flex; flex-direction: column; font: 11px/1.4 ui-monospace, monospace; color: #333; }
+  .lab header { display: flex; align-items: center; gap: 16px; padding: 12px 16px; border-bottom: 1px solid #e5e5e5; }
+  .lab header a { color: #888; text-decoration: none; }
+  .lab h1 { flex: 1; margin: 0; font: inherit; letter-spacing: .08em; text-transform: uppercase; }
+  .lab [data-talk] { min-height: 40px; padding: 0 18px; border: 2px solid #111; background: #111; color: #fff; font: 700 12px/1 ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; cursor: pointer; }
+  .lab [data-talk][aria-pressed="true"] { background: #fff; color: #111; }
+  .lab .grid { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); }
+  .lab .cell { position: relative; min-height: 420px; border-right: 1px solid #eee; }
+  .lab .cell:last-child { border-right: 0; }
+  .lab canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+  .lab .status { position: absolute; top: 50%; left: 0; right: 0; margin: 0; text-align: center; color: #999; }
+  .lab .label { position: absolute; left: 12px; right: 12px; bottom: 10px; margin: 0; color: #888; pointer-events: none; }
+  .lab .label strong { color: #111; letter-spacing: .08em; text-transform: uppercase; }
+  .lab .label a { color: #888; pointer-events: auto; }
+  @media (max-width: 1100px) { .lab .grid { grid-template-columns: repeat(2, 1fr); } .lab .cell { min-height: 46svh; border-bottom: 1px solid #eee; } }
+  @media (max-width: 600px) { .lab .grid { grid-template-columns: 1fr; } .lab .cell { min-height: 70svh; border-right: 0; } }
+</style>
+<script>
+  import { initHeadPortrait, type PortraitAPI } from '../scripts/head-portrait';
+  import { parseStyle } from '../scripts/portrait-styles';
+
+  const portraits: PortraitAPI[] = [];
+  for (const cell of document.querySelectorAll<HTMLElement>('.lab .cell')) {
+    initHeadPortrait(cell, { style: parseStyle(cell.dataset.style), global: false })
+      .then(api => { if (api) portraits.push(api); });
+  }
+
+  // A short loop of mouth shapes, so the styles can be compared while speaking.
+  const talk = document.querySelector<HTMLButtonElement>('[data-talk]')!;
+  const shapes = [{ open: .85, round: 0, wide: .15 }, { open: .3, round: 0, wide: 1 }, { open: .6, round: .9, wide: 0 }, { open: 0, round: 0, wide: 0 }, { open: .45, round: 0, wide: .8 }];
+  let timer = 0, step = 0;
+  talk.addEventListener('click', () => {
+    const on = talk.getAttribute('aria-pressed') !== 'true';
+    talk.setAttribute('aria-pressed', String(on));
+    clearInterval(timer);
+    if (!on) { portraits.forEach(p => p.resetMouth()); return; }
+    timer = window.setInterval(() => { const shape = shapes[step++ % shapes.length]; portraits.forEach(p => p.setMouth(shape)); }, 220);
+  });
+</script>
