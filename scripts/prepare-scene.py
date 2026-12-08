@@ -12,6 +12,9 @@ ART_DIR holds the generated images (see scripts/SCENE-PIPELINE.md):
   crop_face.png     close-up crop (1749, 384, 2261, 896) upscaled to 1024
   face_m1/m2/m3.png crop_face edits: lips parted, "ah", "oo"
   face_blink.png    crop_face edit with the eyes closed
+  door_closed.png   crop (240, 360, 1264, 1384) of the painting with a closed cabin door added
+  door_ajar.png     door_closed edited so the door stands a hand's width open, light in the gap
+  door_open.png     door_closed edited so the door is wide open and lamplight spills on the grass
 
 Every edit is pasted back only inside a feathered mask of what changed, so the rest of
 the painting stays pixel-identical to the original.
@@ -28,6 +31,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 
 CROP = (2008, 588)          # fisherman crop origin in the painting
 FACE = (1749, 384, 2261, 896)  # face crop in the close-up (512 px, edited at 1024)
+DOOR = (240, 360)           # cabin crop origin in the painting
 
 
 def load(name):
@@ -83,6 +87,29 @@ changed = ((diff(crop, clean) > 45) | (diff(turn, clean) > 45)) & region
 alpha = feather(keep_blobs(changed, 12), 5, 2.5) * region
 plate = base.copy()
 plate[y:y + 1024, x:x + 1024] = crop * (1 - alpha[..., None]) + clean * alpha[..., None]
+
+# Cabin door: the closed door goes into the plate; ajar and open are overlays for the hover.
+dx, dy = DOOR
+cabin = plate[dy:dy + 1024, dx:dx + 1024].copy()
+closed, ajar, opened = (load(f'door_{n}.png') for n in ('closed', 'ajar', 'open'))
+door_box = np.zeros((1024, 1024), bool)
+door_box[372:626, 312:462] = True  # frame, door and the stone step
+door_alpha = feather(ndimage.binary_fill_holes(ndimage.binary_closing((diff(closed, cabin) > 30) & door_box, iterations=4)), 4, 2.5) * feather(door_box, 0, 2)
+cabin = cabin * (1 - door_alpha[..., None]) + closed * door_alpha[..., None]
+plate[dy:dy + 1024, dx:dx + 1024] = cabin
+spill = np.zeros((1024, 1024), np.float32)
+spill[372:790, 250:640] = 1
+spill = ndimage.gaussian_filter(spill, 22)  # soft-edged area around the doorway
+light_alpha = np.clip((np.maximum(diff(ajar, closed), diff(opened, closed)) - 14) / 30, 0, 1)
+light_alpha = np.maximum(ndimage.gaussian_filter(light_alpha, 3), door_alpha * door_box) * spill
+light_alpha = np.clip(light_alpha * 1.1, 0, 1)
+dbox = bbox(light_alpha)
+rgba(ajar, light_alpha, dbox).save(OUT / 'door-ajar.webp', quality=90)
+rgba(opened, light_alpha, dbox).save(OUT / 'door-open.webp', quality=90)
+ys, xs = np.nonzero(door_alpha > .5)
+meta['door'] = {'x': dx + dbox[0], 'y': dy + dbox[1], 'width': dbox[2] - dbox[0], 'height': dbox[3] - dbox[1],
+                'centre': {'x': int(dx + xs.mean()), 'y': int(dy + ys.mean())}}
+
 for width in (3840, 1920):
     save_jpg(plate, f'painting-{width}.jpg', width)
 box = bbox(alpha)
