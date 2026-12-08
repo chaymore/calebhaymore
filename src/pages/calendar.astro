@@ -129,15 +129,14 @@ const description = 'Book a 15 or 30 minute call with Caleb Haymore.';
 
   .booking h1 {
     margin: 0;
-    color: #111;
-    font-size: 1.6rem;
-    font-weight: 600;
+    color: var(--ink);
+    font: 400 40px/46px var(--serif);
     letter-spacing: -0.01em;
   }
 
   .booking header p {
     margin: 0.4rem 0 0;
-    color: #8a8a8a;
+    color: var(--ink-muted);
     font-size: 0.95rem;
   }
 
@@ -145,12 +144,10 @@ const description = 'Book a 15 or 30 minute call with Caleb Haymore.';
     display: grid;
     grid-template-columns: 15.5rem 1fr;
     margin-top: 2.5rem;
-    border: 1px solid #eee;
-    border-radius: 18px;
-    background: #fff;
-    box-shadow:
-      0 1px 2px rgba(0, 0, 0, 0.03),
-      0 18px 40px -12px rgba(0, 0, 0, 0.12);
+    border: 1px solid var(--surface-paper);
+    border-radius: 2px;
+    background: var(--surface-raised);
+    
     overflow: hidden;
   }
 
@@ -166,7 +163,7 @@ const description = 'Book a 15 or 30 minute call with Caleb Haymore.';
 
   .bk-card button:focus-visible,
   .bk-card a:focus-visible {
-    outline: 2px solid #111;
+    outline: 2px solid var(--ink);
     outline-offset: 2px;
   }
 
@@ -176,35 +173,35 @@ const description = 'Book a 15 or 30 minute call with Caleb Haymore.';
     display: flex;
     flex-direction: column;
     padding: 1.75rem 1.5rem;
-    border-right: 1px solid #f0f0f0;
+    border-right: 1px solid var(--surface-paper);
   }
 
   .bk-avatar {
     width: 3.5rem;
     height: 3.5rem;
-    border-radius: 50%;
+    border-radius: 2px;
     object-fit: cover;
     filter: grayscale(1);
   }
 
   .bk-host {
     margin: 1rem 0 0;
-    color: #8a8a8a;
+    color: var(--ink-muted);
     font-size: 0.85rem;
   }
 
   .bk-title {
     margin: 0.15rem 0 1.5rem;
-    color: #111;
+    color: var(--ink);
     font-size: 1.3rem;
-    font-weight: 600;
+    font-weight: 500;
     letter-spacing: -0.01em;
   }
 
   .bk-label {
     margin: 0 0 0.5rem;
-    color: #9a9a9a;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--ink-muted);
+    font-family: var(--sans); letter-spacing: .08em;
     font-size: 0.68rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -214,25 +211,25 @@ const description = 'Book a 15 or 30 minute call with Caleb Haymore.';
     display: grid;
     grid-template-columns: 1fr 1fr;
     padding: 3px;
-    border-radius: 999px;
-    background: #f3f3f3;
+    border-radius: 2px;
+    background: var(--surface-paper);
   }
 
   .bk-durations button {
     padding: 0.45rem 0;
     border: 0;
-    border-radius: 999px;
+    border-radius: 2px;
     background: transparent;
-    color: #777;
+    color: var(--ink-muted);
     font-size: 0.85rem;
     transition: background 0.2s, color 0.2s, box-shadow 0.2s;
   }
 
   .bk-durations button[aria-pressed="true"] {
-    background: #fff;
-    color: #111;
-    font-weight: 600;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    background: var(--surface-raised);
+    color: var(--ink);
+    font-weight: 500;
+    
   }
 
   .bk-facts {
@@ -242,7 +239,7 @@ const description = 'Book a 15 or 30 minute call with Caleb Haymore.';
     margin: 1.5rem 0 0;
     padding: 0;
     list-style: none;
-    color: #555;
+    color: var(--ink-muted);
     font-size: 0.85rem;
   }
 
@@ -258,7 +255,7 @@ const description = 'Book a 15 or 30 minute call with Caleb Haymore.';
     width: 1.05rem;
     height: 1.05rem;
     fill: none;
-    stroke: #888;
+    stroke: var(--ink-muted);
     stroke-width: 1.6;
     stroke-linejoin: round;
   }
@@ -274,7 +271,7 @@ const description = 'Book a 15 or 30 minute call with Caleb Haymore.';
     border: 0;
     border-bottom: 1px dashed #d5d5d5;
     background: transparent;
-    color: #555;
+    color: var(--ink-muted);
     font-size: 0.85rem;
     text-overflow: ellipsis;
     cursor: pointer;
@@ -283,12 +280,12 @@ const description = 'Book a 15 or 30 minute call with Caleb Haymore.';
   .bk-chosen {
     margin-top: 1.75rem;
     padding-top: 1.25rem;
-    border-top: 1px solid #f0f0f0;
+    border-top: 1px solid var(--surface-paper);
   }
 
   .bk-chosen p:last-child {
     margin: 0;
-    color: #111;
+    color: var(--ink);
     font-size: 0.9rem;
     font-weight: 500;
     line-height: 1.45;
@@ -317,9 +314,9 @@ const description = 'Book a 15 or 30 minute call with Caleb Haymore.';
 
   .bk-body h3 {
     margin: 0;
-    color: #111;
+    color: var(--ink);
     font-size: 1rem;
-    font-weight: 600;
+    font-weight: 500;
   }
 
   .bk-month-nav {
@@ -331,15 +328,15 @@ const description = 'Book a 15 or 30 minute call with Caleb Haymore.';
     width: 2rem;
     height: 2rem;
     border: 0;
-    border-radius: 50%;
+    border-radius: 2px;
     background: transparent;
-    color: #111;
+    color: var(--ink);
     font-size: 1.2rem;
     line-height: 1;
   }
 
   .bk-month-nav button:hover:not(:disabled) {
-    background: #f3f3f3;
+    background: var(--surface-paper);
   }
 
   .bk-month-nav button:disabled {
@@ -356,8 +353,8 @@ const description = 'Book a 15 or 30 minute call with Caleb Haymore.';
 
   .bk-weekdays span {
     padding-bottom: 0.4rem;
-    color: #9a9a9a;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--ink-muted);
+    font-family: var(--sans); letter-spacing: .08em;
     font-size: 0.66rem;
     letter-spacing: 0.06em;
     text-align: center;
@@ -373,7 +370,7 @@ const description = 'Book a 15 or 30 minute call with Caleb Haymore.';
     width: 100%;
     margin: 0 auto;
     border: 0;
-    border-radius: 50%;
+    border-radius: 2px;
     background: transparent;
     color: #c4c4c4;
     font-size: 0.9rem;
@@ -385,9 +382,9 @@ const description = 'Book a 15 or 30 minute call with Caleb Haymore.';
   }
 
   .bk-day.open {
-    background: #f3f3f3;
-    color: #111;
-    font-weight: 600;
+    background: var(--surface-paper);
+    color: var(--ink);
+    font-weight: 500;
     transition: background 0.15s, color 0.15s;
   }
 
@@ -396,8 +393,8 @@ const description = 'Book a 15 or 30 minute call with Caleb Haymore.';
   }
 
   .bk-day.open[aria-pressed="true"] {
-    background: #111;
-    color: #fff;
+    background: var(--forest);
+    color: var(--surface-raised);
   }
 
   .bk-day.today::after {
@@ -406,7 +403,7 @@ const description = 'Book a 15 or 30 minute call with Caleb Haymore.';
     bottom: 18%;
     width: 4px;
     height: 4px;
-    border-radius: 50%;
+    border-radius: 2px;
     background: currentColor;
   }
 
@@ -427,9 +424,9 @@ const description = 'Book a 15 or 30 minute call with Caleb Haymore.';
   .bk-slot {
     padding: 0.7rem 0;
     border: 1px solid #e3e3e3;
-    border-radius: 10px;
-    background: #fff;
-    color: #111;
+    border-radius: 2px;
+    background: var(--surface-raised);
+    color: var(--ink);
     font-size: 0.9rem;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
@@ -437,12 +434,12 @@ const description = 'Book a 15 or 30 minute call with Caleb Haymore.';
   }
 
   .bk-slot:hover {
-    border-color: #111;
+    border-color: var(--ink);
   }
 
   .bk-empty {
     margin: 0;
-    color: #9a9a9a;
+    color: var(--ink-muted);
     font-size: 0.85rem;
     line-height: 1.5;
   }
@@ -461,17 +458,17 @@ const description = 'Book a 15 or 30 minute call with Caleb Haymore.';
     display: flex;
     flex-direction: column;
     gap: 0.4rem;
-    color: #555;
+    color: var(--ink-muted);
     font-size: 0.85rem;
   }
 
   .bk-form input,
   .bk-form textarea {
     padding: 0.65rem 0.8rem;
-    border: 1px solid #e0e0e0;
-    border-radius: 10px;
-    background: #fff;
-    color: #111;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    background: var(--surface-raised);
+    color: var(--ink);
     font-size: 0.95rem;
     transition: border-color 0.15s, box-shadow 0.15s;
   }
@@ -484,15 +481,15 @@ const description = 'Book a 15 or 30 minute call with Caleb Haymore.';
 
   .bk-form input:focus,
   .bk-form textarea:focus {
-    border-color: #111;
+    border-color: var(--ink);
     outline: none;
-    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.06);
+    
   }
 
   .bk-count {
     align-self: flex-end;
-    color: #aaa;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--ink-muted);
+    font-family: var(--sans); letter-spacing: .08em;
     font-size: 0.7rem;
   }
 
@@ -509,23 +506,23 @@ const description = 'Book a 15 or 30 minute call with Caleb Haymore.';
     padding: 0;
     border: 0;
     background: none;
-    color: #8a8a8a;
+    color: var(--ink-muted);
     font-size: 0.85rem;
   }
 
   .bk-back:hover {
-    color: #111;
+    color: var(--ink);
   }
 
   .bk-primary {
     align-self: flex-start;
     padding: 0.75rem 1.5rem;
     border: 0;
-    border-radius: 999px;
-    background: #111;
-    color: #fff;
+    border-radius: 2px;
+    background: var(--forest);
+    color: var(--surface-raised);
     font-size: 0.9rem;
-    font-weight: 600;
+    font-weight: 500;
     transition: opacity 0.15s;
   }
 
@@ -562,14 +559,14 @@ const description = 'Book a 15 or 30 minute call with Caleb Haymore.';
     width: 3.25rem;
     height: 3.25rem;
     margin-bottom: 0.5rem;
-    border-radius: 50%;
-    background: #111;
+    border-radius: 2px;
+    background: var(--forest);
   }
 
   .bk-check svg {
     width: 1.5rem;
     fill: none;
-    stroke: #fff;
+    stroke: var(--surface-raised);
     stroke-width: 2.2;
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -581,19 +578,19 @@ const description = 'Book a 15 or 30 minute call with Caleb Haymore.';
 
   .bk-done p {
     margin: 0;
-    color: #111;
+    color: var(--ink);
     line-height: 1.5;
   }
 
   .bk-done .bk-muted {
     max-width: 26rem;
-    color: #8a8a8a;
+    color: var(--ink-muted);
     font-size: 0.9rem;
   }
 
   .bk-meet {
     margin-top: 0.5rem;
-    color: #111;
+    color: var(--ink);
     font-size: 0.9rem;
   }
 
@@ -614,15 +611,15 @@ const description = 'Book a 15 or 30 minute call with Caleb Haymore.';
     display: grid;
     place-items: center;
     padding: 2rem;
-    background: rgba(255, 255, 255, 0.92);
-    color: #8a8a8a;
+    background: var(--surface-raised);
+    color: var(--ink-muted);
     font-size: 0.9rem;
     line-height: 1.55;
     text-align: center;
   }
 
   .bk-status a {
-    color: #111;
+    color: var(--ink);
   }
 
   .bk-card[data-step="form"] .bk-pick,
@@ -632,13 +629,13 @@ const description = 'Book a 15 or 30 minute call with Caleb Haymore.';
 
   .bk-footnote {
     margin: 1.5rem 0 0;
-    color: #9a9a9a;
+    color: var(--ink-muted);
     font-size: 0.82rem;
     text-align: center;
   }
 
   .bk-footnote a {
-    color: #555;
+    color: var(--ink-muted);
   }
 
   .sr-only {
@@ -659,7 +656,7 @@ const description = 'Book a 15 or 30 minute call with Caleb Haymore.';
 
     .bk-meta {
       border-right: 0;
-      border-bottom: 1px solid #f0f0f0;
+      border-bottom: 1px solid var(--surface-paper);
     }
 
     .bk-pick {

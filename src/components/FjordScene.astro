@@ -21,8 +21,6 @@ const meta = {
 };
 const v = '?v=fjord-1';
 ---
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&display=swap" />
 <section
   class="scene"
   data-scene
@@ -55,12 +53,12 @@ const v = '?v=fjord-1';
         ))}
       </div>
     </div>
-    <button type="button" class="leave" data-leave>← Back to the water</button>
+    <button type="button" class="leave ribbon-tag" data-leave>← Back to the water</button>
     <p class="offline" data-offline hidden>He is listening, but conversation is offline right now.</p>
   </div>
 
   <aside class="portrait-chat" data-chat-panel aria-label="Ask Caleb" hidden>
-    <header><span class="chat-title">Ask Caleb</span><button type="button" class="chat-close" data-chat-close aria-label="Close questions and walk back">Close</button></header>
+    <header><p class="chat-eyebrow">By the water</p><h2 class="chat-title">Ask Caleb</h2><svg class="orn" viewBox="0 0 52 12" aria-hidden="true"><path d="M6 0 12 6 6 12 0 6Z M46 0 52 6 46 12 40 6Z M26 1a5 5 0 1 1 0 10a5 5 0 1 1 0-10Zm0 2.2a2.8 2.8 0 1 0 0 5.6a2.8 2.8 0 1 0 0-5.6Z" fill-rule="evenodd"/></svg><button type="button" class="chat-close" data-chat-close aria-label="Close questions and walk back">Close</button></header>
     <div class="chat-log" data-chat-log role="log" aria-live="polite">
       <p class="chat-message chat-assistant">Hey. Ask me about my work, interests, family, or favorite books. Questions are saved so I can make my answers better.</p>
     </div>
@@ -76,23 +74,20 @@ const v = '?v=fjord-1';
 
   <div class="scene-veil" data-veil aria-hidden="true"></div>
   <p class="scene-caption">
-    <span class="scene-mark" aria-hidden="true"></span><span class="scene-name">Caleb Haymore</span>
+    <svg class="orn" viewBox="0 0 52 12" aria-hidden="true"><path d="M6 0 12 6 6 12 0 6Z M46 0 52 6 46 12 40 6Z M26 1a5 5 0 1 1 0 10a5 5 0 1 1 0-10Zm0 2.2a2.8 2.8 0 1 0 0 5.6a2.8 2.8 0 1 0 0-5.6Z" fill-rule="evenodd"/></svg><span class="scene-name">Caleb Haymore</span>
     <span class="scene-hint" aria-hidden="true"><span class="hint-touch">Drag to look around. Tap the cabin or the fisherman.</span><span class="hint-mouse">Visit the cabin, or say hello to the fisherman.</span></span>
   </p>
   <noscript><style>.spot,.scene-hint{display:none}</style></noscript>
 </section>
 
 <style>
-  /* Caleb Haymore design system: a well-bound book in a forest library. Forest and paper
-     grounds, gold as a fine line, red as one spark. Square corners, hairline rules, no
-     shadows or gradients. Text sits on solid panels, never straight on the painting. */
+  /* Caleb's design system, kept natural: a bookmark ribbon, an arched bookplate, ribbon tags
+     and a letter on paper. Tokens come from src/styles/caleb.css. The scene keeps the light
+     palette in dark mode too, because it sits on a sunlit painting. */
   .scene {
-    --surface: #FFFFFF; --surface-paper: #F6F3EA; --forest: #2C4A30; --forest-deep: #1B2E1E;
-    --ink: #162418; --ink-muted: #56624F; --on-forest: #FFFFFF; --gold: #D9A62E; --gold-text: #8A6412;
-    --red: #B23A2B; --on-red: #FFFFFF; --rule: #D6D9CF; --border-control: #56624F; --focus-ring: #2C4A30; --focus-ring-dark: #E2B54A;
-    --serif: Cochin, "Cormorant Garamond", Georgia, serif;
-    --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    position: fixed; inset: 0; overflow: hidden; background: var(--forest-deep); color: var(--ink);
+    --paper: #F6F3EA; --ink-l: #162418; --muted-l: #56624F; --gold-l: #D9A62E; --gold-text-l: #8A6412;
+    --forest-l: #2C4A30; --rule-l: #D6D9CF;
+    position: fixed; inset: 0; overflow: hidden; background: #1B2E1E; color: var(--ink-l);
     font: 400 16px/26px var(--sans); -webkit-font-smoothing: antialiased;
     touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: default;
   }
@@ -104,91 +99,86 @@ const v = '?v=fjord-1';
   .fisher-turn { opacity: 0; }
   .scene[data-state="turning"] .fisher-turn, .scene[data-state="talk"] .fisher-turn { opacity: 1; }
   .scene[data-state="turning"] .fisher-back, .scene[data-state="talk"] .fisher-back { opacity: 0; }
+  .orn { display: block; width: 52px; height: 12px; fill: var(--gold-l); }
 
-  /* The label style: sans 12px, uppercase, 0.08em. */
-  .spot-label, .leave, .scene-hint, .chat-close, .chat-mic, .chat-ask, .portrait-chat footer, .offline {
-    font: 500 12px/16px var(--sans); letter-spacing: .08em; text-transform: uppercase;
-  }
-
-  /* Hotspots: a gold hairline frames the target on hover and focus. */
-  .spot { position: absolute; padding: 0; border: 1px solid transparent; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color .3s ease; }
-  .spot:hover { border-color: var(--gold); }
-  .spot:focus-visible { outline: 4px solid var(--focus-ring-dark); outline-offset: 4px; }
-  /* Labels live in painting pixels, so sizes here are about twice what shows on screen. */
-  .spot-label { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, -16px); white-space: nowrap; padding: 14px 22px 14px 40px; background: var(--surface-paper); color: var(--forest); font-size: 24px; line-height: 1; opacity: 0; transition: opacity .3s ease; pointer-events: none; }
-  .spot-label::before { content: ''; position: absolute; left: 18px; top: 50%; width: 10px; height: 10px; margin-top: -5px; background: var(--gold); }
-  .spot:hover .spot-label, .spot:focus-visible .spot-label { opacity: 1; }
-  /* On touch screens the labels stay up, so it is clear what can be tapped. */
+  /* Hotspots: no frame, just a ribbon tag that hangs above the cabin or the fisherman. */
+  .spot { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .spot:focus-visible { outline: 4px solid #E2B54A; outline-offset: 6px; }
+  /* Labels live in painting pixels, so sizes are about twice what shows on screen. */
+  .spot-label { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, -18px); white-space: nowrap; padding: 10px 48px 12px; background: var(--paper); color: var(--forest-l); font: 400 34px/1.1 var(--serif); clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 50%, 100% 100%, 0 100%, 18px 50%); opacity: 0; transition: opacity .35s ease, transform .35s ease; pointer-events: none; }
+  .spot-label::after { content: ''; position: absolute; left: 50%; top: 100%; width: 2px; height: 18px; margin-left: -1px; background: var(--gold-l); }
+  .spot:hover .spot-label, .spot:focus-visible .spot-label { opacity: 1; transform: translate(-50%, -24px); }
   @media (hover: none) { .scene[data-ready="true"]:not([data-state]) .spot-label { opacity: 1; animation: settle 1.2s 1.2s both; } }
-  .scene[data-state] .spot { pointer-events: none; border-color: transparent; }
+  .scene[data-state] .spot { pointer-events: none; }
   .scene[data-state] .spot-label { opacity: 0 !important; }
   @keyframes settle { from { opacity: 0; } }
 
-  .scene-close { position: absolute; inset: 0; z-index: 2; opacity: 0; transition: opacity .8s ease; pointer-events: none; overflow: hidden; background: var(--forest-deep); }
+  .scene-close { position: absolute; inset: 0; z-index: 2; opacity: 0; transition: opacity .8s ease; pointer-events: none; overflow: hidden; background: #1B2E1E; }
   .scene[data-state="talk"] .scene-close { opacity: 1; pointer-events: auto; }
   .close-frame { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
   .close-art { position: relative; transform-origin: 78% 45%; }
   .close-art > img:first-child { display: block; width: 100%; height: 100%; }
   .face-frame { position: absolute; opacity: 0; pointer-events: none; }
-  .leave { position: absolute; top: 16px; left: 32px; z-index: 3; min-height: 44px; padding: 0 16px; border: 0; border-radius: 2px; background: var(--surface-paper); color: var(--forest); cursor: pointer; text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 4px; }
-  .leave:hover { background: var(--surface); }
-  .leave:focus-visible { outline: 2px solid var(--focus-ring-dark); outline-offset: 2px; }
-  .offline { position: absolute; left: 50%; bottom: 32px; transform: translateX(-50%); margin: 0; padding: 12px 16px; background: var(--surface-paper); color: var(--ink); }
+  .leave { position: absolute; top: 20px; left: 28px; z-index: 3; background: var(--paper); color: var(--forest-l); }
+  .offline { position: absolute; left: 50%; bottom: 32px; transform: translateX(-50%); margin: 0; padding: 10px 24px; background: var(--paper); color: var(--ink-l); font: 400 19px/26px var(--serif); }
 
-  .scene-veil { position: absolute; inset: 0; z-index: 5; background: var(--forest-deep); opacity: 0; pointer-events: none; transition: opacity .9s ease; }
+  .scene-veil { position: absolute; inset: 0; z-index: 5; background: #1B2E1E; opacity: 0; pointer-events: none; transition: opacity .9s ease; }
   .scene-veil.is-dark { opacity: 1; }
 
-  /* Caption: a paper plate, like the label beside a painting, with the gold publisher's mark. */
-  .scene-caption { position: absolute; left: 32px; bottom: 32px; z-index: 1; margin: 0; display: flex; flex-direction: column; max-width: calc(100% - 64px); padding: 20px 24px 16px; background: var(--surface-paper); color: var(--ink); pointer-events: none; transition: opacity .5s; }
-  .scene-mark { position: absolute; top: 0; right: 0; width: 12px; height: 12px; background: var(--gold); }
+  /* Caption: an arched bookplate, like an ex libris label pasted inside a cover. */
+  .scene-caption { position: absolute; left: 32px; bottom: 32px; z-index: 1; margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: calc(100% - 64px); padding: 26px 32px 18px; background: var(--paper); color: var(--ink-l); text-align: center; border-radius: 50% 50% 0 0 / 44px 44px 0 0; pointer-events: none; transition: opacity .5s; }
+  .scene-caption::before { content: ''; position: absolute; inset: 6px; border: 1px solid var(--gold-l); border-radius: 50% 50% 0 0 / 39px 39px 0 0; }
   .scene[data-state] .scene-caption { opacity: 0; }
-  .scene-name { font: 400 28px/34px var(--serif); color: var(--ink); }
-  .scene-hint { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--rule); color: var(--ink-muted); }
+  .scene-name { font: 400 28px/34px var(--serif); }
+  .scene-hint { max-width: 26ch; color: var(--muted-l); font: 500 12px/16px var(--sans); letter-spacing: .08em; text-transform: uppercase; }
   .hint-mouse { display: none; }
   @media (hover: hover) and (pointer: fine) { .hint-mouse { display: inline; } .hint-touch { display: none; } }
 
-  /* Ask Caleb: a paper page with a forest header band. */
+  /* Ask Caleb: a letter on paper with a gold frame, written by the water. */
   [hidden] { display: none !important; }
-  .portrait-chat { position: absolute; z-index: 4; left: 32px; top: 50%; transform: translateY(-50%); width: min(420px, calc(100% - 64px)); max-height: min(620px, calc(100% - 128px)); display: flex; flex-direction: column; background: var(--surface-paper); color: var(--ink); user-select: text; -webkit-user-select: text; }
-  .portrait-chat button { border: 0; background: none; cursor: pointer; white-space: nowrap; color: inherit; }
+  .portrait-chat { position: absolute; z-index: 4; left: 32px; top: 50%; transform: translateY(-50%); width: min(420px, calc(100% - 64px)); max-height: min(640px, calc(100% - 120px)); display: flex; flex-direction: column; background: var(--paper); color: var(--ink-l); user-select: text; -webkit-user-select: text; }
+  .portrait-chat::before { content: ''; position: absolute; inset: 7px; border: 1px solid var(--gold-l); pointer-events: none; }
+  .portrait-chat button { border: 0; background: none; cursor: pointer; white-space: nowrap; color: inherit; font: 500 12px/16px var(--sans); letter-spacing: .08em; text-transform: uppercase; }
   .portrait-chat button:disabled { opacity: .5; cursor: wait; }
-  .portrait-chat button:focus-visible, .portrait-chat input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-  .portrait-chat header { position: relative; display: flex; align-items: center; justify-content: space-between; min-height: 64px; padding: 0 24px; background: var(--forest); color: var(--on-forest); }
-  .portrait-chat header::after { content: ''; position: absolute; top: 0; right: 0; width: 12px; height: 12px; background: var(--gold); }
-  .chat-title { font: 400 28px/34px var(--serif); }
-  .chat-close { min-height: 44px; padding: 0 4px; color: var(--on-forest) !important; text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 4px; }
-  .portrait-chat header .chat-close:focus-visible { outline-color: var(--focus-ring-dark); }
-  .chat-log { display: flex; flex-direction: column; flex: 1; min-height: 64px; max-height: 360px; overflow: auto; padding: 0 24px; }
-  .chat-log :global(.chat-message) { margin: 0; padding: 16px 0; border-bottom: 1px solid var(--rule); font: 400 16px/26px var(--sans); color: var(--ink); white-space: pre-wrap; }
+  .portrait-chat button:focus-visible { outline: 2px solid var(--forest-l); outline-offset: 2px; }
+  .portrait-chat input:focus, .portrait-chat input:focus-visible { outline: none; border-bottom: 2px solid var(--forest-l); }
+  .portrait-chat header { position: relative; display: flex; flex-direction: column; align-items: center; padding: 30px 32px 8px; text-align: center; }
+  .chat-eyebrow { margin: 0 0 4px; color: var(--gold-text-l); font: 500 12px/16px var(--sans); letter-spacing: .08em; text-transform: uppercase; }
+  .chat-title { margin: 0 0 12px; font: 400 28px/34px var(--serif); color: var(--ink-l); }
+  .chat-close { position: absolute; top: 18px; right: 22px; min-height: 36px; padding: 0 4px; color: var(--forest-l) !important; text-decoration: underline; text-decoration-color: var(--gold-l); text-underline-offset: 4px; }
+  .chat-log { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 64px; max-height: 340px; overflow: auto; padding: 0 32px; }
+  .chat-log :global(.chat-message) { margin: 0; padding: 14px 0; border-bottom: 1px solid var(--rule-l); font: 400 16px/26px var(--sans); color: var(--muted-l); white-space: pre-wrap; }
   .chat-log :global(.chat-message:last-child) { border-bottom: 0; }
-  .chat-log :global(.chat-message)::before { display: block; margin-bottom: 4px; font: 500 12px/16px var(--sans); letter-spacing: .08em; text-transform: uppercase; }
-  .chat-log :global(.chat-assistant)::before { content: "Caleb"; color: var(--gold-text); }
-  .chat-log :global(.chat-user)::before { content: "You"; color: var(--ink-muted); }
-  .chat-log :global(.chat-assistant) { font: 400 19px/28px var(--serif); }
-  .portrait-chat form { display: flex; align-items: stretch; gap: 8px; padding: 16px 24px; border-top: 1px solid var(--rule); }
-  .portrait-chat input { flex: 1; min-width: 0; height: 44px; border: 1px solid var(--border-control); border-radius: 2px; padding: 0 12px; outline: none; font: 400 16px/1 var(--sans); background: var(--surface); color: var(--ink); }
-  .portrait-chat input::placeholder { color: var(--ink-muted); }
-  .chat-mic { min-width: 56px; padding: 0 12px; border: 1px solid var(--border-control) !important; border-radius: 2px; color: var(--forest) !important; background: var(--surface) !important; touch-action: none; user-select: none; -webkit-user-select: none; }
-  /* Red is the one spark: it marks the microphone while it is listening. */
-  .chat-mic[aria-pressed="true"] { background: var(--red) !important; border-color: var(--red) !important; color: var(--on-red) !important; }
-  .chat-ask { padding: 0 20px; border-radius: 2px; background: var(--forest) !important; color: var(--on-forest) !important; }
-  .chat-ask:hover { background: var(--forest-deep) !important; }
-  .chat-mic:hover { background: var(--surface-paper) !important; }
-  .portrait-chat footer { display: flex; align-items: center; justify-content: space-between; min-height: 32px; padding: 0 24px 12px; color: var(--ink-muted); }
+  .chat-log :global(.chat-user)::before { content: "You"; display: block; margin-bottom: 2px; font: 500 12px/16px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted-l); }
+  .chat-log :global(.chat-assistant) { font: 400 20px/30px var(--serif); color: var(--ink-l); }
+  .portrait-chat form { position: relative; display: flex; align-items: flex-end; gap: 16px; padding: 12px 32px 6px; }
+  /* The question is written on a ruled line, like a page in a notebook. */
+  .portrait-chat input { flex: 1; min-width: 0; height: 44px; border: 0; border-bottom: 1px solid var(--muted-l); border-radius: 0; padding: 0 2px; outline: none; font: 400 20px/1 var(--serif); background: transparent; color: var(--ink-l); }
+  .portrait-chat input::placeholder { color: var(--muted-l); opacity: .8; }
+  .chat-mic { min-height: 44px; padding: 0 2px; color: var(--forest-l) !important; text-decoration: underline; text-decoration-color: var(--gold-l); text-underline-offset: 4px; touch-action: none; user-select: none; -webkit-user-select: none; }
+  /* Red is the one spark: the microphone while it listens. */
+  .chat-mic[aria-pressed="true"] { color: #B23A2B !important; text-decoration-color: #B23A2B; }
+  .chat-ask { min-height: 40px; padding: 0 20px; border-radius: 2px; background: var(--forest-l) !important; color: #FFFFFF !important; }
+  .chat-ask:hover { background: #1B2E1E !important; }
+  .portrait-chat footer { position: relative; display: flex; align-items: center; justify-content: space-between; min-height: 30px; padding: 4px 32px 22px; color: var(--muted-l); font: 500 12px/16px var(--sans); letter-spacing: .08em; text-transform: uppercase; }
   .portrait-chat footer span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .portrait-chat footer button { min-height: 32px; color: var(--forest) !important; text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 4px; }
+  .portrait-chat footer button { color: var(--forest-l) !important; text-decoration: underline; text-decoration-color: var(--gold-l); text-underline-offset: 4px; }
   @media (max-width: 759px) {
-    .scene-caption { left: 16px; bottom: 16px; max-width: calc(100% - 32px); padding: 16px 20px 12px; }
+    .scene-caption { left: 50%; transform: translateX(-50%); bottom: 20px; width: max-content; max-width: calc(100% - 32px); padding: 22px 24px 14px; }
+    .scene[data-state] .scene-caption { transform: translateX(-50%); }
     .scene-name { font-size: 24px; line-height: 30px; }
-    .leave { left: 16px; }
-    .portrait-chat { left: 0; right: 0; top: auto; bottom: 0; transform: none; width: auto; max-height: 50%; padding-bottom: env(safe-area-inset-bottom); }
-    .portrait-chat header { min-height: 52px; padding: 0 16px; }
-    .chat-title { font-size: 24px; }
-    .chat-log, .portrait-chat form, .portrait-chat footer { padding-left: 16px; padding-right: 16px; }
+    .leave { left: 12px; top: 14px; }
+    .portrait-chat { left: 8px; right: 8px; top: auto; bottom: 8px; transform: none; width: auto; max-height: 52%; }
+    .portrait-chat header { padding: 22px 24px 4px; }
+    .chat-eyebrow, .portrait-chat header .orn { display: none; }
+    .chat-title { font-size: 24px; margin-bottom: 4px; }
+    .chat-close { top: 16px; right: 18px; }
+    .chat-log, .portrait-chat form { padding-left: 24px; padding-right: 24px; }
+    .portrait-chat footer { padding: 2px 24px 16px; }
     .chat-log { max-height: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .fisher, .scene-close, .scene-canvas, .scene-caption { transition: none; }
+    .fisher, .scene-close, .scene-canvas, .scene-caption, .spot-label { transition: none; }
   }
 </style>
 

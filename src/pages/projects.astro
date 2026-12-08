@@ -118,15 +118,14 @@ visibleProjects.forEach((project, index) => {
 
   header h1 {
     margin: 0;
-    color: #111;
-    font-size: 1.6rem;
-    font-weight: 600;
+    color: var(--ink);
+    font: 400 40px/46px var(--serif);
     letter-spacing: -0.01em;
   }
 
   header p {
     margin: 0.4rem 0 0;
-    color: #8a8a8a;
+    color: var(--ink-muted);
     font-size: 0.95rem;
   }
 
@@ -158,10 +157,10 @@ visibleProjects.forEach((project, index) => {
   .era-label span {
     display: inline-block;
     padding: 0.5rem 0;
-    background: #fff;
-    color: #111;
+    background: var(--surface-raised);
+    color: var(--ink);
     font-size: 1.05rem;
-    font-weight: 600;
+    font-weight: 500;
     letter-spacing: 0.02em;
   }
 
@@ -190,9 +189,9 @@ visibleProjects.forEach((project, index) => {
   .date-mark span {
     display: inline-block;
     padding: 0.35rem 0;
-    background: #fff;
-    color: #9a9a9a;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: var(--surface-raised);
+    color: var(--ink-muted);
+    font-family: var(--sans); letter-spacing: .08em;
     font-size: 0.72rem;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -202,7 +201,7 @@ visibleProjects.forEach((project, index) => {
 
   .entry:hover .date-mark span,
   .entry:has(.card[open]) .date-mark span {
-    color: #111;
+    color: var(--ink);
   }
 
   /* Cards hug the center line: left cards sit at the right of their column. */
@@ -221,12 +220,10 @@ visibleProjects.forEach((project, index) => {
   /* Near-square tiles that float gently, like they are hovering over the page. */
   .card {
     width: min(100%, 21rem);
-    border: 1px solid #eee;
-    border-radius: 18px;
-    background: #fff;
-    box-shadow:
-      0 1px 2px rgba(0, 0, 0, 0.03),
-      0 18px 40px -12px rgba(0, 0, 0, 0.12);
+    border: 1px solid var(--surface-paper);
+    border-radius: 2px;
+    background: var(--surface-raised);
+    
     animation: hover-float 6s ease-in-out infinite;
     transition: box-shadow 0.25s, border-color 0.25s;
   }
@@ -242,9 +239,7 @@ visibleProjects.forEach((project, index) => {
   .card:hover,
   .card[open] {
     border-color: #e4e4e4;
-    box-shadow:
-      0 2px 4px rgba(0, 0, 0, 0.04),
-      0 28px 56px -16px rgba(0, 0, 0, 0.18);
+    
   }
 
   /* Hold still while someone is reading. */
@@ -276,7 +271,7 @@ visibleProjects.forEach((project, index) => {
     padding: 1.1rem;
     list-style: none;
     cursor: pointer;
-    border-radius: 18px;
+    border-radius: 2px;
   }
 
   summary::-webkit-details-marker {
@@ -284,7 +279,7 @@ visibleProjects.forEach((project, index) => {
   }
 
   summary:focus-visible {
-    outline: 2px solid #111;
+    outline: 2px solid var(--ink);
     outline-offset: 2px;
   }
 
@@ -307,21 +302,20 @@ visibleProjects.forEach((project, index) => {
     margin-bottom: 0.2rem;
     padding: 0.05rem 0.35rem;
     border: 1px dashed #c4c4c4;
-    border-radius: 4px;
-    color: #9a9a9a;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    border-radius: 2px;
+    color: var(--ink-muted);
+    font-family: var(--sans); letter-spacing: .08em;
     font-size: 0.68rem;
     text-transform: uppercase;
   }
 
   .title {
-    color: #111;
-    font-size: 1.05rem;
-    font-weight: 600;
+    color: var(--ink);
+    font: 400 21px/28px var(--serif);
   }
 
   .summary {
-    color: #6d6d6d;
+    color: var(--ink-muted);
     font-size: 0.92rem;
     line-height: 1.5;
   }
@@ -330,11 +324,11 @@ visibleProjects.forEach((project, index) => {
     align-self: flex-start;
     margin-top: 0.4rem;
     padding: 0.2rem 0.55rem;
-    border-radius: 999px;
-    background: #f3f3f3;
-    color: #333;
+    border-radius: 2px;
+    background: var(--surface-paper);
+    color: var(--ink-muted);
     font-size: 0.78rem;
-    font-weight: 600;
+    font-weight: 500;
   }
 
   /* The picture fills the bottom of the card. It stays quiet and gray
@@ -344,9 +338,9 @@ visibleProjects.forEach((project, index) => {
     flex: 1;
     min-height: 7rem;
     width: 100%;
-    border-radius: 12px;
+    border-radius: 2px;
     object-fit: cover;
-    background: #f4f4f4;
+    background: var(--surface-paper);
     filter: grayscale(1);
     opacity: 0.88;
     transition: filter 0.3s, opacity 0.3s;
@@ -362,14 +356,14 @@ visibleProjects.forEach((project, index) => {
   .media-text {
     overflow: hidden;
     padding: 0.9rem 1rem;
-    color: #333;
+    color: var(--ink-muted);
     font-size: 0.95rem;
     line-height: 1.7;
     white-space: pre-wrap;
     filter: none;
     opacity: 1;
-    -webkit-mask-image: linear-gradient(#000 65%, transparent);
-    mask-image: linear-gradient(#000 65%, transparent);
+    -webkit-mask-image: linear-gradient(var(--ink) 65%, transparent);
+    mask-image: linear-gradient(var(--ink) 65%, transparent);
   }
 
   .card[open] .media-text {
@@ -378,7 +372,7 @@ visibleProjects.forEach((project, index) => {
   }
 
   .excerpt-note {
-    color: #8a8a8a;
+    color: var(--ink-muted);
     font-size: 0.82rem;
   }
 
@@ -438,14 +432,14 @@ visibleProjects.forEach((project, index) => {
     display: block;
     width: 100%;
     aspect-ratio: 4 / 3;
-    border-radius: 10px;
+    border-radius: 2px;
     object-fit: cover;
-    background: #f3f3f3;
+    background: var(--surface-paper);
   }
 
   figcaption {
     margin-top: 0.35rem;
-    color: #8a8a8a;
+    color: var(--ink-muted);
     font-size: 0.8rem;
   }
 
@@ -461,9 +455,9 @@ visibleProjects.forEach((project, index) => {
   .excerpt blockquote {
     margin: 0;
     padding: 0.9rem 1rem;
-    border-radius: 12px;
-    background: #f6f6f6;
-    color: #333;
+    border-radius: 2px;
+    background: var(--surface-paper);
+    color: var(--ink-muted);
     white-space: pre-wrap;
   }
 
@@ -477,18 +471,18 @@ visibleProjects.forEach((project, index) => {
   }
 
   .foot a {
-    color: #111;
+    color: var(--ink);
     text-decoration: underline;
     text-decoration-color: #cfcfcf;
     text-underline-offset: 3px;
   }
 
   .foot a:hover {
-    text-decoration-color: #111;
+    text-decoration-color: var(--ink);
   }
 
   .tags {
-    color: #9a9a9a;
+    color: var(--ink-muted);
     font-size: 0.8rem;
   }
 

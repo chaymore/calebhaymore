@@ -1,51 +1,43 @@
-/* Shared by the minimal white pages: home, Context, and Projects. */
-html:has(body.plain) {
-  background: #fff;
-  color-scheme: light;
-}
+/* Shared by the minimal pages: Projects, Context, and Calendar. Caleb's design system. */
+html:has(body.plain) { background: var(--surface-paper); }
 
 body.plain {
-  background: #fff;
-  color: #1c1c1c;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color-scheme: light;
+  background: var(--surface-paper);
+  color: var(--ink);
+  font: 400 16px/26px var(--sans);
+  -webkit-font-smoothing: antialiased;
 }
+body.plain h1, body.plain h2, body.plain h3 { font-family: var(--serif); font-weight: 400; color: var(--ink); }
+body.plain a { text-underline-offset: 4px; text-decoration-color: var(--gold); }
+body.plain :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
+/* The name, top left, like the title on a book's spine. */
 .home-link {
   position: fixed;
-  top: 1.15rem;
-  left: 1.25rem;
+  top: 20px;
+  left: 32px;
   z-index: 5;
-  color: #8d8d8d;
-  font-size: 0.82rem;
-  letter-spacing: 0.01em;
+  color: var(--ink);
+  font: 400 21px/28px var(--serif);
   text-decoration: none;
 }
-
-.home-link:hover {
-  color: #111;
-}
+.home-link:hover { color: var(--forest); }
 
 .corner-links {
   position: fixed;
-  top: 1.15rem;
-  right: 1.25rem;
+  top: 20px;
+  right: 32px;
   z-index: 5;
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.35rem;
-  font-size: 0.82rem;
-  letter-spacing: 0.01em;
+  gap: 24px;
+  font: 500 12px/28px var(--sans);
+  letter-spacing: .08em;
+  text-transform: uppercase;
 }
-
-.corner-links a {
-  color: #8d8d8d;
-  text-decoration: none;
-}
-
-.corner-links a:hover,
-.corner-links a:focus-visible,
-.corner-links a[aria-current="page"] {
-  color: #111;
+.corner-links a { color: var(--ink-muted); text-decoration: none; }
+.corner-links a:hover, .corner-links a:focus-visible { color: var(--ink); }
+.corner-links a[aria-current="page"] { color: var(--forest); text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 6px; }
+@media (max-width: 760px) {
+  .home-link { left: 16px; top: 14px; }
+  .corner-links { right: 16px; top: 14px; gap: 14px; }
 }

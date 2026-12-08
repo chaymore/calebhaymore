@@ -11,6 +11,10 @@ npm run dev
 
 Set `PUBLIC_PORTRAIT_API_URL` to the deployed Worker URL to enable **Ask Caleb**. When it is absent, the fisherman still turns, but the chat stays closed.
 
+## Design
+
+Every page follows Caleb's design system (a well-bound book in a forest library): forest and paper grounds, gold hairlines and the tie-medallion ornament, Cochin headings with a Cormorant Garamond fallback, and Helvetica text. The tokens and shared pieces (running head, chapter, entries, bookplate, ribbon tag, colophon) live in `src/styles/caleb.css`.
+
 ## Portrait Q&A architecture
 
 - The private Knowledge Wiki remains in Google Drive; the service account only sees the curated `Public Portrait Context` folder.

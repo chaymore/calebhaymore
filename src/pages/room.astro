@@ -26,7 +26,7 @@ const hotspots: Hotspot[] = [
     <p class="room-loading" data-room-loading>Opening the room</p>
 
     <header class="room-top">
-      <a class="room-name" href="/">← Back outside</a>
+      <a class="room-name ribbon-tag" href="/">← Back outside</a>
     </header>
 
     <!-- No visible navigation: visitors explore by looking around. Keyboard and screen-reader users get this list. -->
@@ -35,8 +35,8 @@ const hotspots: Hotspot[] = [
     </nav>
 
     <section class="room-panel" data-panel="bookshelf" hidden aria-label="Writing and research">
-      <button type="button" class="room-close" data-close>[ Close ]</button>
-      <p class="eyebrow">Bookshelf:</p>
+      <button type="button" class="room-close label" data-close>Close</button>
+      <p class="eyebrow">Bookshelf</p>
       <h2>Writing and research</h2>
       <p>Every book on these shelves is one I have read, in the order I read them. My own writing and research live here too.</p>
       <ul>
@@ -47,8 +47,8 @@ const hotspots: Hotspot[] = [
     </section>
 
     <section class="room-panel" data-panel="nook" hidden aria-label="About">
-      <button type="button" class="room-close" data-close>[ Close ]</button>
-      <p class="eyebrow">Reading chair:</p>
+      <button type="button" class="room-close label" data-close>Close</button>
+      <p class="eyebrow">Reading chair</p>
       <h2>About me</h2>
       <p>{site.intro}</p>
       <ul>
@@ -57,8 +57,8 @@ const hotspots: Hotspot[] = [
     </section>
 
     <section class="room-panel" data-panel="desk" hidden aria-label="Projects">
-      <button type="button" class="room-close" data-close>[ Close ]</button>
-      <p class="eyebrow">Desk:</p>
+      <button type="button" class="room-close label" data-close>Close</button>
+      <p class="eyebrow">Desk</p>
       <h2>Projects</h2>
       <ul class="room-list">
         {live.map((p) => (
@@ -74,8 +74,8 @@ const hotspots: Hotspot[] = [
     </section>
 
     <section class="room-panel" data-panel="door" hidden aria-label="Contact">
-      <button type="button" class="room-close" data-close>[ Close ]</button>
-      <p class="eyebrow">Door:</p>
+      <button type="button" class="room-close label" data-close>Close</button>
+      <p class="eyebrow">Door</p>
       <h2>Get in touch</h2>
       <p>Email is the best way to reach me: <a href={`mailto:${site.email}`}>{site.email}</a></p>
       <ul>
@@ -85,8 +85,8 @@ const hotspots: Hotspot[] = [
     </section>
 
     <section class="room-panel" data-panel="mirror" hidden aria-label="Ask Caleb">
-      <button type="button" class="room-close" data-close>[ Close ]</button>
-      <p class="eyebrow">Mirror:</p>
+      <button type="button" class="room-close label" data-close>Close</button>
+      <p class="eyebrow">Mirror</p>
       <h2>Ask me something</h2>
       <p>I am out on the rocks by the water, fishing. Walk down and tap me on the shoulder: I will turn around and answer your questions out loud.</p>
       <ul>
@@ -95,8 +95,8 @@ const hotspots: Hotspot[] = [
     </section>
 
     <section class="room-panel" data-panel="piano" hidden aria-label="City of Stars">
-      <button type="button" class="room-close" data-close>[ Close ]</button>
-      <p class="eyebrow">Piano:</p>
+      <button type="button" class="room-close label" data-close>Close</button>
+      <p class="eyebrow">Piano</p>
       <h2>City of Stars</h2>
       <p>The song open on my piano. It is from <i>La La Land</i> (2016), with music by Justin Hurwitz and lyrics by Benj Pasek and Justin Paul.</p>
       <ul>
@@ -107,8 +107,8 @@ const hotspots: Hotspot[] = [
     </section>
 
     <section class="room-panel" data-panel="rack" hidden aria-label="What I do">
-      <button type="button" class="room-close" data-close>[ Close ]</button>
-      <p class="eyebrow">Clothing rack:</p>
+      <button type="button" class="room-close label" data-close>Close</button>
+      <p class="eyebrow">Clothing rack</p>
       <h2>What I do</h2>
       <ul class="room-list">
         <li><b>Finance student</b><span>BYU. I care most about where finance meets law.</span></li>
@@ -137,44 +137,37 @@ const hotspots: Hotspot[] = [
 </script>
 
 <style is:global>
-  @import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@300;400&display=swap');
-  html:has(.room-page), body.room-page { background: #000; }
+  /* Caleb's design system: each object opens a page from a book, on paper with a gold frame. */
+  html:has(.room-page), body.room-page { background: var(--forest-deep); }
   body.room-page { margin: 0; overflow: hidden; background-image: none; }
-  .room {
-    --black: #000; --sand: #F6F5EF; --gray: #AFAFAF;
-    --sans: "ABC Diatype", "Geist", "Helvetica Neue", Arial, sans-serif;
-    --mono: "ABC Diatype Mono", "Geist Mono", ui-monospace, monospace;
-    position: relative; width: 100%; height: 100svh; overflow: hidden; color: var(--sand);
-    font: 400 1rem/1.3 var(--sans); letter-spacing: -0.02em;
-  }
+  .room { position: relative; width: 100%; height: 100svh; overflow: hidden; color: var(--ink); font: 400 16px/26px var(--sans); -webkit-font-smoothing: antialiased; }
   .room canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; opacity: 0; transition: opacity 1.2s ease; }
   .room[data-ready] canvas { opacity: 1; }
   .room .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
-  .room-loading, .room-top, .room-close, .room .eyebrow { font-family: var(--mono); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.02em; }
-  .room-loading { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--gray); }
-  .room-top { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 18px 2vw; pointer-events: none; }
+  .room-loading { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: #F3F1EA; font: 400 28px/34px var(--serif); }
+  .room-top { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 20px 32px; pointer-events: none; }
   .room-top > * { pointer-events: auto; }
-  .room a { color: inherit; text-decoration: none; }
-  .room a:hover, .room button:hover { color: var(--gray); }
-  .room button { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
-  .room-name { text-shadow: 0 0 12px rgba(0,0,0,.65); }
-  .room-panel { position: absolute; top: 0; right: 0; bottom: 0; width: min(420px, 100%); padding: 64px 28px 28px; background: var(--black); color: var(--sand); overflow-y: auto; z-index: 4; border-left: 1px solid var(--sand); }
-  .room-panel h2 { margin: 0 0 0.7rem; font-weight: 400; font-size: clamp(1.75rem, 1.44vw + 1rem, 2.3rem); line-height: 1.14; letter-spacing: -0.03rem; }
-  .room-panel .eyebrow { margin: 0 0 0.7rem; font-weight: 300; color: var(--gray); }
-  .room-panel p { margin: 0 0 1rem; font-size: 1.1rem; }
-  .room-panel p a { border-bottom: 1px solid var(--gray); }
-  .room-panel ul { list-style: none; margin: 1.4rem 0 0; padding: 0; border-top: 1px solid var(--sand); }
-  .room-panel ul li { padding: 12px 0; border-bottom: 1px solid var(--sand); }
-  .room-panel ul:not(.room-list) a { font-family: var(--mono); text-transform: uppercase; font-size: 0.875rem; letter-spacing: 0.02em; display: block; }
+  .room button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  .room :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .room-panel { position: absolute; top: 16px; right: 16px; bottom: 16px; width: min(440px, calc(100% - 32px)); padding: 64px 40px 40px; background: var(--surface-paper); color: var(--ink); overflow-y: auto; z-index: 4; }
+  .room-panel::before { content: ''; position: absolute; inset: 8px; border: 1px solid var(--gold); pointer-events: none; }
+  .room-panel h2 { margin: 0 0 16px; font: 400 28px/34px var(--serif); color: var(--ink); }
+  .room-panel .eyebrow { margin: 0 0 8px; font: 500 12px/16px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--gold-text); }
+  .room-panel p { margin: 0 0 16px; }
+  .room-panel a { color: var(--link); text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 4px; }
+  .room-panel a:hover { text-decoration-thickness: 2px; }
+  .room-panel ul { list-style: none; margin: 24px 0 0; padding: 0; border-top: 1px solid var(--rule); }
+  .room-panel ul li { padding: 12px 0; border-bottom: 1px solid var(--rule); }
+  .room-panel ul:not(.room-list) a { display: block; font: 500 12px/16px var(--sans); letter-spacing: .08em; text-transform: uppercase; }
   .room-list li { display: grid; gap: 4px; }
-  .room-list b, .room-list a { font-weight: 400; font-size: 1.25rem; }
-  .room-list span { color: var(--gray); }
-  .room-close { position: absolute; top: 18px; right: 28px; }
-  .room-noscript { position: absolute; inset: auto 2vw 80px; margin: 0; }
+  .room-list b, .room-list a { font: 400 21px/28px var(--serif); }
+  .room-list span { color: var(--ink-muted); }
+  .room-close { position: absolute; top: 24px; right: 32px; min-height: 32px; color: var(--forest) !important; text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 4px; }
+  .room-noscript { position: absolute; inset: auto 32px 80px; margin: 0; color: #F3F1EA; }
   @media (max-width: 767px) {
-    .room-top { padding: 14px 6vw; }
-    .room-panel { top: auto; left: 0; width: 100%; max-height: 62svh; padding: 54px 6vw 24px; border-left: 0; border-top: 1px solid var(--sand); }
-    .room-close { right: 6vw; }
+    .room-top { padding: 14px 16px; }
+    .room-panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 62svh; padding: 56px 28px 28px; }
+    .room-close { right: 24px; }
   }
   @media (prefers-reduced-motion: reduce) { .room canvas { transition: none; } }
 </style>
