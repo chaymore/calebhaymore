@@ -30,6 +30,17 @@ let pausedAt: number | null = null;
 let clockTimer = 0;
 let noteTimer = 0;
 let firstTapSeen = false;
+let cue = -1;
+// Sets kept and lost after the guides are gone (dusk and night).
+let unguided = { sets: 0, misses: 0 };
+
+// Each stage takes one guide away. The task stays the same; only the help fades.
+const STAGE_NOTES = [
+  '',
+  'The marks are gone. Keep the count yourself.',
+  'Now each light fades. Hold the count in your head.',
+  'Only a flicker now. The count is yours.',
+];
 let muted = localStorage.getItem(`${STORAGE_KEY}:muted`) === '1';
 
 function setScreen(name: 'intro' | 'play' | 'end'): void {
@@ -92,6 +103,9 @@ async function begin(): Promise<void> {
   pausedAt = null;
   scene.clearSky();
   scene.setPlate(0);
+  unguided = { sets: 0, misses: 0 };
+  cue = -1;
+  setCue(0);
   scene.pushRate = 1 / ((minutes * 60) / PLATES.length + 12);
   renderTicks(0);
   place.textContent = PLATES[0].label;
@@ -124,10 +138,20 @@ function tickClock(): void {
   // Start each crossfade a little before its segment so the change lands on time.
   const segment = total / PLATES.length;
   scene.fadeTo(Math.min(PLATES.length - 1, Math.floor((ms + 8000) / segment)), 12);
+  setCue(Math.min(PLATES.length - 1, Math.floor(ms / segment)));
   place.textContent = scene.plate.label;
   root.dataset.tone = scene.plate.id === 'fog' || scene.plate.id === 'salt' ? 'light' : 'dark';
 
   if (left <= 0) finish();
+}
+
+function setCue(level: number): void {
+  if (level === cue) return;
+  const first = cue < 0;
+  cue = level;
+  scene.cue = level;
+  root.dataset.cue = String(level);
+  if (!first && STAGE_NOTES[level]) showNote(STAGE_NOTES[level], 5500);
 }
 
 document.addEventListener('visibilitychange', () => {
@@ -198,10 +222,12 @@ function onTap(kind: TapKind): void {
       renderTicks(5);
       setTimeout(() => renderTicks(state.count), 1800);
       haptic([8, 60, 14]);
+      if (cue >= 2) unguided.sets += 1;
       if (state.stats.sets === 1) showNote('Five. Begin again at one.', 3500);
       break;
     case 'miss':
-      scene.dropRow();
+      scene.dropRow(outcome.lost);
+      if (cue >= 2) unguided.misses += 1;
       audio.play('miss', 0.45);
       renderTicks(0);
       haptic(20);
@@ -254,7 +280,8 @@ function finish(): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
 
   $('#br-s-sets').textContent = String(summary.sets);
-  $('#br-s-breaths').textContent = String(summary.breaths);
+  const unguidedTries = unguided.sets + unguided.misses;
+  $('#br-s-unguided').textContent = unguidedTries === 0 ? '—' : `${Math.round((unguided.sets / unguidedTries) * 100)}%`;
   $('#br-s-accuracy').textContent = summary.accuracy === null ? '—' : `${Math.round(summary.accuracy * 100)}%`;
   $('#br-s-pace').textContent = summary.perMinute === null ? '—' : summary.perMinute.toFixed(1);
   $('#br-s-run').textContent = String(summary.bestRun);

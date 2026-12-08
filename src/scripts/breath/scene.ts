@@ -100,7 +100,17 @@ void main() {
   vec3 col = a;
   if (uMix > 0.001) {
     vec3 b = shade(uPlateB, uDepthB, uPushB, uDuskB, uMistB, dB);
-    col = mix(a, b, smoothstep(0.0, 1.0, uMix));
+    // A bank of mist rolls in, and the new place forms inside it: the far land first,
+    // then the near ground, along a soft, broken edge. No double exposure.
+    float n = fbm(vScreen * vec2(2.2, 3.4) + vec2(uTime * 0.03, 0.0));
+    float key = 0.5 * mix(dA, dB, 0.5) + 0.5 * n;
+    float front = uMix * 1.5 - 0.25;
+    float reveal = smoothstep(key - 0.18, key + 0.18, front);
+    col = mix(a, b, reveal);
+    float veil = smoothstep(0.0, 0.5, uMix) * smoothstep(1.0, 0.5, uMix);
+    vec3 mist = mix(uMistA, uMistB, uMix) * mix(1.0 - uDuskA * 0.4, 1.0 - uDuskB * 0.4, uMix);
+    float body = 0.55 + 0.45 * fbm(vScreen * 1.6 + vec2(-uTime * 0.05, uTime * 0.01));
+    col = mix(col, mist, veil * body * 0.82);
   }
   col += uGlow * uFlash * 0.05;
 
@@ -162,6 +172,8 @@ interface Particle {
   /** For carriers: where the climb starts. */
   ox?: number;
   oy?: number;
+  /** For motes: the age at which the light lets go of its place and fades. */
+  fadeAt?: number;
 }
 
 const MAX_POINTS = 900;
@@ -363,24 +375,52 @@ export class BreathScene {
     return this.particles.filter((p) => p.kind === 'mote' && (p.state === 'rise' || p.state === 'hover'));
   }
 
-  /** A breath counted: a light lifts from the ground to its place in the row. */
-  addMote(count: number): void {
-    const [tx, ty] = this.slot(count - 1);
-    this.particles.push({
-      kind: 'mote', x: tx * 0.6 + (Math.random() - 0.5) * 0.05, y: -0.95, vx: 0, vy: 0.35, tx, ty,
-      size: 34, alpha: 0, targetAlpha: 1, age: 0, life: Infinity, phase: Math.random() * 6.28, state: 'rise',
-    });
-    this.burst(tx * 0.6, -0.9, 6, 0.25);
+  /**
+   * How much the view helps keep count.
+   * 0: lights stay in a row. 1: same, the HUD marks are gone (the page hides them).
+   * 2: each light rises, then fades. 3: only a faint flicker on each breath.
+   */
+  cue = 0;
+
+  private moteAt(slot: number, from: 'ground' | 'slot'): Particle {
+    const [tx, ty] = this.slot(slot);
+    const ground = from === 'ground';
+    return {
+      kind: 'mote', x: ground ? tx * 0.6 + (Math.random() - 0.5) * 0.05 : tx, y: ground ? -0.95 : ty - 0.04,
+      vx: 0, vy: ground ? 0.35 : 0, tx, ty, size: 34, alpha: 0, targetAlpha: 1, age: 0, life: Infinity,
+      phase: Math.random() * 6.28, state: 'rise',
+    };
   }
 
-  /** The fifth breath: the row gathers into one light that climbs into the sky. */
+  /** A breath counted: a light lifts from the ground. With low cues it stays in the row. */
+  addMote(count: number): void {
+    const mote = this.moteAt(count - 1, 'ground');
+    if (this.cue >= 2) {
+      mote.fadeAt = this.cue >= 3 ? 0.9 : 2.2;
+      if (this.cue >= 3) {
+        mote.size = 20;
+        mote.targetAlpha = 0.55;
+      }
+    }
+    this.particles.push(mote);
+    this.burst(mote.x, -0.9, this.cue >= 3 ? 3 : 6, 0.25);
+  }
+
+  /**
+   * The fifth breath: the row gathers into one light that climbs into the sky.
+   * When the row was hidden, the count shows itself for a moment first.
+   */
   completeFive(): void {
-    const [tx, ty] = this.slot(4);
-    const fifth: Particle = {
-      kind: 'mote', x: tx * 0.6, y: -0.95, vx: 0, vy: 0.4, tx, ty,
-      size: 34, alpha: 0, targetAlpha: 1, age: 0, life: Infinity, phase: 0, state: 'rise',
-    };
-    this.particles.push(fifth);
+    const hidden = this.cue >= 2;
+    for (const m of this.particles) {
+      if (hidden && m.kind === 'mote' && m.state !== 'fall') this.letGo(m, 0.6);
+    }
+    if (hidden) for (let i = 0; i < 4; i++) {
+      const m = this.moteAt(i, 'slot');
+      m.age = -i * 0.08; // a quick left-to-right reveal
+      this.particles.push(m);
+    }
+    this.particles.push(this.moteAt(4, 'ground'));
     const row = this.motes();
     const cx = 0;
     const cy = -0.3;
@@ -390,13 +430,9 @@ export class BreathScene {
         m.tx = cx;
         m.ty = cy;
       }
-    }, 650);
+    }, hidden ? 900 : 650);
     setTimeout(() => {
-      for (const m of row) {
-        m.state = 'fall';
-        m.life = m.age + 0.35;
-        m.targetAlpha = 0;
-      }
+      for (const m of row) this.letGo(m, 0.35);
       this.flash = 1;
       this.burst(cx, cy, 34, 0.9);
       const star = this.pickStarSpot();
@@ -404,17 +440,32 @@ export class BreathScene {
         kind: 'carrier', x: cx, y: cy, ox: cx, oy: cy, vx: 0, vy: 0, tx: star[0], ty: star[1], size: 46, alpha: 1, targetAlpha: 1,
         age: 0, life: Infinity, phase: 0, state: 'fly',
       });
-    }, 1750);
+    }, hidden ? 2000 : 1750);
   }
 
-  /** A lost count: the row dims and settles back to the ground. */
-  dropRow(): void {
-    for (const m of this.motes()) {
-      m.state = 'fall';
-      m.vy = 0;
-      m.targetAlpha = 0;
-      m.life = m.age + 2.4;
+  /**
+   * A lost count: the row dims and settles back to the ground.
+   * When the row was hidden, the lost lights show faintly as they fall.
+   */
+  dropRow(lost: number): void {
+    const hidden = this.cue >= 2;
+    for (const m of this.particles) {
+      if (m.kind === 'mote' && m.state !== 'fall') this.letGo(m, hidden ? 0.4 : 2.4);
     }
+    if (!hidden) return;
+    for (let i = 0; i < lost; i++) {
+      const m = this.moteAt(i, 'slot');
+      m.alpha = 0.5;
+      this.letGo(m, 2.4);
+      this.particles.push(m);
+    }
+  }
+
+  private letGo(m: Particle, seconds: number): void {
+    m.state = 'fall';
+    m.vy = 0;
+    m.targetAlpha = 0;
+    m.life = Math.max(m.age, 0) + seconds;
   }
 
   /** A small shimmer used when a tap comes too soon. */
@@ -522,6 +573,11 @@ export class BreathScene {
           break;
         }
         case 'mote': {
+          if (p.fadeAt !== undefined && p.age > p.fadeAt && p.state !== 'fall' && p.state !== 'gather') {
+            this.letGo(p, p.targetAlpha < 1 ? 1.2 : 2.0);
+            p.vy = 0.03;
+          }
+          if (p.age < 0) break; // waiting to appear
           if (p.state === 'rise' || p.state === 'hover' || p.state === 'gather') {
             const k = p.state === 'gather' ? 3.2 : 2.2;
             const bob = p.state === 'hover' ? Math.sin(this.time * 0.9 + p.phase) * 0.012 : 0;
