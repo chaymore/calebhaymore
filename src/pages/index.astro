@@ -11,23 +11,17 @@ import CornerLinks from '../components/CornerLinks.astro';
   </main>
 </Layout>
 <style is:global>
-  html:has(.scene-home), body.scene-home { background: #000; }
+  html:has(.scene-home), body.scene-home { background: #1B2E1E; }
   body.scene-home { margin: 0; overflow: hidden; overscroll-behavior: none; }
-  /* Site links: one black plate with hairline dividers, [ BRACKET ] labels, top right. */
-  .scene-home .corner-links { z-index: 6; top: 18px; right: 2vw; flex-direction: row; gap: 0; border: 1px solid rgba(246, 245, 239, .38); background: rgba(0, 0, 0, .62); font: 400 .875rem/1 "ABC Diatype Mono", "Geist Mono", ui-monospace, monospace; letter-spacing: .05em; text-transform: uppercase; transition: opacity .5s; }
-  .scene-home .corner-links a { display: flex; align-items: center; min-height: 44px; padding: 0 14px; color: #F6F5EF; }
-  .scene-home .corner-links a + a { border-left: 1px solid rgba(246, 245, 239, .38); }
-  .scene-home .corner-links a::before { content: "["; margin-right: .6ch; transition: opacity .3s ease; }
-  .scene-home .corner-links a::after { content: "]"; margin-left: .6ch; transition: opacity .3s ease; }
-  .scene-home .corner-links a:hover, .scene-home .corner-links a:focus-visible { color: #AFAFAF; }
-  .scene-home .corner-links a:hover::before, .scene-home .corner-links a:hover::after, .scene-home .corner-links a:focus-visible::before, .scene-home .corner-links a:focus-visible::after { opacity: 0; }
-  .scene-home .corner-links a:focus-visible { outline: 1px solid #F6F5EF; outline-offset: -4px; }
+  /* Site links: a forest band, like the site header, with a gold hairline and white label text. */
+  .scene-home .corner-links { z-index: 6; top: 16px; right: 32px; flex-direction: row; gap: 0; padding: 0 8px; border-top: 1px solid #D9A62E; background: #2C4A30; font: 500 12px/16px "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; transition: opacity .5s; }
+  .scene-home .corner-links a { display: flex; align-items: center; min-height: 44px; padding: 0 12px; color: #FFFFFF; text-decoration: underline; text-decoration-color: rgba(217, 166, 46, .7); text-underline-offset: 4px; }
+  .scene-home .corner-links a:hover { text-decoration-color: #D9A62E; text-decoration-thickness: 2px; color: #FFFFFF; }
+  .scene-home .corner-links a:focus-visible { outline: 2px solid #E2B54A; outline-offset: -2px; color: #FFFFFF; }
   .scene-home:has([data-scene][data-state]) .corner-links { opacity: 0; pointer-events: none; }
   @media (max-width: 759px) {
-    .scene-home .corner-links { right: 6vw; font-size: .72rem; }
-    .scene-home .corner-links a { padding: 0 9px; }
-    .scene-home .corner-links a::before { margin-right: .3ch; }
-    .scene-home .corner-links a::after { margin-left: .3ch; }
+    .scene-home .corner-links { right: 16px; padding: 0 4px; }
+    .scene-home .corner-links a { padding: 0 8px; }
   }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 </style>
