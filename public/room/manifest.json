@@ -1,0 +1,100 @@
+{
+ "groups": {
+  "room": {
+   "texture": "room.jpg",
+   "size": 3072,
+   "triangles": 1816
+  },
+  "window": {
+   "texture": "window.jpg",
+   "size": 1536,
+   "triangles": 8736
+  },
+  "bookshelf": {
+   "texture": "bookshelf.jpg",
+   "size": 3072,
+   "triangles": 20004
+  },
+  "bookshelf__detail": {
+   "texture": "bookshelf__detail.jpg",
+   "size": 3072,
+   "triangles": 1674
+  },
+  "window__detail": {
+   "texture": "window__detail.jpg",
+   "size": 1536,
+   "triangles": 3042
+  },
+  "piano": {
+   "texture": "piano.jpg",
+   "size": 1536,
+   "triangles": 7152
+  },
+  "piano__detail": {
+   "texture": "piano__detail.jpg",
+   "size": 3072,
+   "triangles": 8
+  },
+  "nook": {
+   "texture": "nook.jpg",
+   "size": 1536,
+   "triangles": 6724
+  },
+  "nook__detail": {
+   "texture": "nook__detail.jpg",
+   "size": 1536,
+   "triangles": 4
+  },
+  "desk": {
+   "texture": "desk.jpg",
+   "size": 1536,
+   "triangles": 3132
+  },
+  "desk__detail": {
+   "texture": "desk__detail.jpg",
+   "size": 1536,
+   "triangles": 6
+  },
+  "door": {
+   "texture": "door.jpg",
+   "size": 1536,
+   "triangles": 2040
+  },
+  "mirror": {
+   "texture": "mirror.jpg",
+   "size": 1536,
+   "triangles": 6132
+  },
+  "rack": {
+   "texture": "rack.jpg",
+   "size": 1536,
+   "triangles": 116060
+  },
+  "rack__detail": {
+   "texture": "rack__detail.jpg",
+   "size": 1536,
+   "triangles": 8
+  },
+  "room__detail": {
+   "texture": "room__detail.jpg",
+   "size": 1536,
+   "triangles": 2
+  }
+ },
+ "live": [
+  "live_screen_desk",
+  "live_mirror_mirror",
+  "live_strings_rack"
+ ],
+ "outside": {
+  "texture": "outside.jpg",
+  "eye": [
+   0,
+   0,
+   1.4
+  ],
+  "distance": 14.0,
+  "width": 28.0,
+  "height": 17.5
+ }
+}

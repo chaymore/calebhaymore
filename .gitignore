@@ -26,5 +26,5 @@ portrait-worker/dist/
 # jetbrains setting folder
 .idea/
 
-# python
+# python caches
 __pycache__/
